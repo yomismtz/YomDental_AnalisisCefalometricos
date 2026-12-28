@@ -238,9 +238,34 @@ def _decorate(launcher) -> None:
         ttk.Checkbutton(controls, text="Negritas", variable=bold_var, command=apply_preferences).pack(side="left", padx=(14, 4))
         ttk.Checkbutton(controls, text="Cursivas", variable=italic_var, command=apply_preferences).pack(side="left", padx=4)
 
+        # Color-vision accessibility is independent of the selected bird palette.
+        from yornis_accessibility_v0190 import MODE_LABELS_ES
+        mode_values = tuple(MODE_LABELS_ES.values())
+        current_mode = yornis_theme.color_vision_mode()
+        mode_labels = {value: key for key, value in MODE_LABELS_ES.items()}
+        ttk.Label(controls, text="Accesibilidad visual", style="Muted.TLabel").pack(side="left", padx=(14, 6))
+        vision_mode = ttk.Combobox(controls, state="readonly", width=31, values=mode_values)
+        vision_mode.set(MODE_LABELS_ES[current_mode])
+        vision_mode.pack(side="left", padx=(0, 4))
+
+        def apply_vision_mode(_event=None):
+            selected = mode_labels.get(vision_mode.get(), "standard")
+            yornis_theme.set_color_vision_mode(selected)
+            try:
+                import yornis_modern_ui_v0160 as modern_ui
+                modern_ui.apply_modern_styles(launcher)
+                from yornis_aesthetic_v0180 import apply_premium_styles
+                apply_premium_styles(launcher)
+            except Exception:
+                pass
+
+        vision_mode.bind("<<ComboboxSelected>>", apply_vision_mode)
+        launcher._yornis_color_vision_mode_v0190 = vision_mode
+
         launcher._yornis_initial_panel_v0167 = panel
         launcher._yornis_font_family_v0167 = family
         launcher._yornis_font_size_v0167 = size
+        launcher._yornis_color_vision_mode_v0190 = vision_mode
         launcher.question.configure(text="INICIAL", anchor="center", justify="center")
         launcher.question_sub.configure(
             text="Configura la paleta, la tipografía y el tamaño de letra antes de iniciar.",
