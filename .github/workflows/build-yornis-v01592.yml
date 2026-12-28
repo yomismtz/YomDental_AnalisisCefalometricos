@@ -562,7 +562,7 @@ jobs:
           '@ | Set-Content -Encoding utf8 release-notes.md
 
           # Use a unique release tag; v0.16.12 is already tied to an earlier build.
-          $tag='v0.16.12-build2'
+          $tag='v0.16.12-build3'
           $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.12.exe'
           $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.12_Portable.zip'
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
