@@ -317,6 +317,10 @@ def install_individual(classic_class):
                 bar, text="Ajustar", width=8,
                 command=self.fit_image,
             ).pack(side="left", padx=2)
+            ttk.Button(
+                bar, text="Centrar", width=9,
+                command=self._yom_center_image_v0181,
+            ).pack(side="left", padx=2)
             ttk.Label(bar, textvariable=self._yom_zoom_var_v0169).pack(side="left", padx=8)
             self._yom_zoom_controls_built_v0169 = True
             return result
@@ -342,6 +346,28 @@ def install_individual(classic_class):
         if current > 0:
             zoom_by(self, float(value) / current)
 
+    def center_image(self):
+        """Center the radiograph in the visible canvas without changing zoom or landmarks."""
+        image = getattr(self, "image", None)
+        canvas = getattr(self, "canvas", None)
+        if image is None or canvas is None:
+            return False
+        try:
+            self.update_idletasks()
+            canvas_width = max(1, int(canvas.winfo_width()))
+            canvas_height = max(1, int(canvas.winfo_height()))
+            zoom = float(getattr(self, "zoom", 1.0) or 1.0)
+            if not math.isfinite(zoom) or zoom <= 0:
+                zoom = 1.0
+            self.offx = (canvas_width - float(image.width) * zoom) / 2.0
+            self.offy = (canvas_height - float(image.height) * zoom) / 2.0
+            self.redraw()
+            update_zoom_label(self)
+            _set_status(self, "Radiografía centrada. El nivel de zoom y los puntos anatómicos se conservaron.")
+            return True
+        except (AttributeError, TypeError, ValueError, OverflowError):
+            return False
+
     def update_zoom_label(self):
         try:
             self._yom_zoom_var_v0169.set(f"{self.zoom * 100:.0f}%")
@@ -350,6 +376,7 @@ def install_individual(classic_class):
 
     classic_class._yom_zoom_by_v0169 = zoom_by
     classic_class._yom_zoom_to_v0169 = zoom_to
+    classic_class._yom_center_image_v0181 = center_image
     classic_class._update_zoom_label_v0169 = update_zoom_label
 
     if callable(original_fit):
