@@ -209,6 +209,7 @@ BRAND_LOGO_FILES = {
     "Pato": "Logo Yom Dental Pato aande.png",
     "Pelícano": "Logotipo Yom Dental con pelícano multicolor.png",
     "Gallo": "Logotipo Yom Dental Multicolor.png",
+    "Cuervo": "Logotipo Yom Dental Multicolor.png",
 }
 
 

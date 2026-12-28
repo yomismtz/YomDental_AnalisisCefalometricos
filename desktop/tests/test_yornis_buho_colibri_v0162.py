@@ -16,9 +16,13 @@ import yornis_virtual_assistant_v0157 as assistant
 
 LEGACY_BIRDS = {
     "Agaporni", "Tucán", "Pavorreal", "Ninfa", "Faisán", "Quetzal",
-    "Guacamaya Roja", "Guacamaya Azul",
+    "Guacamaya Roja", "Guacamaya Azul", "Búho", "Colibrí", "Flamenco",
+    "Colorín siete colores", "Tángara del paraíso", "Cuervo", "Gallo",
 }
-NEW_BIRDS = {"Búho", "Colibrí", "Flamenco", "Colorín siete colores", "Tángara del paraíso"}
+NEW_BIRDS = {
+    "Avestruz", "Buitre", "Cardenal", "Cisne", "Cóndor andino",
+    "Loro cabeza amarilla", "Pájaro carpintero", "Paloma", "Pato", "Pelícano",
+}
 
 
 class BuhoColibriPaletteTests(unittest.TestCase):
@@ -64,7 +68,7 @@ class BuhoColibriPaletteTests(unittest.TestCase):
         self.assertEqual(signatures.BIRD_AUDIO_FILES["Flamenco"], "Flamingo Bird Sound 🦩#shorts (mp3cut.net).mp3")
         self.assertEqual(signatures.BIRD_AUDIO_FILES["Colorín siete colores"], "sonido colorin.mp3")
         self.assertEqual(signatures.BIRD_AUDIO_FILES["Tángara del paraíso"], "Paradise Tanager (Tangara chilensis) #birds #birdsounds #birdsong (mp3cut.net).mp3")
-        for bird in NEW_BIRDS:
+        for bird in yornis_theme.theme_names():
             self.assertTrue(signatures.source_audio_path(bird).is_file())
             self.assertTrue(assistant._bird_asset_path(bird).is_file(), f"Missing icon for {bird}")
             self.assertTrue(yornis_theme.brand_logo_path(bird).is_file(), f"Missing YOM Dental logo for {bird}")
@@ -86,7 +90,7 @@ class BuhoColibriPaletteTests(unittest.TestCase):
             self.assertTrue(logo.is_file(), f"Missing YOM Dental palette logo for {bird}")
 
     def test_all_new_bird_icons_are_available(self):
-        for bird in NEW_BIRDS:
+        for bird in yornis_theme.theme_names():
             icon = assistant._bird_asset_path(bird)
             self.assertTrue(icon.is_file(), f"Missing icon for {bird}")
 

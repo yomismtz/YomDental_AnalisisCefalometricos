@@ -123,8 +123,9 @@ jobs:
               "Pato": "Logo Yom Dental Pato aande.png",
               "Pelícano": "Logotipo Yom Dental con pelícano multicolor.png",
               "Gallo": "Logotipo Yom Dental Multicolor.png",
+              "Cuervo": "Logotipo Yom Dental Multicolor.png",
           }
-          assert len(icon_mapping) == 25 and len(logo_mapping) == 24
+          assert len(icon_mapping) == 25 and len(logo_mapping) == 25
           for bird, (filename, staged_name) in icon_mapping.items():
               source = icons / filename
               assert source.is_file() and source.stat().st_size > 1000, f'Missing bird icon: {source}'
@@ -133,7 +134,7 @@ jobs:
               source = logos / filename
               assert source.is_file() and source.stat().st_size > 1000, f'Missing YOM Dental logo for {bird}: {source}'
               copy2(source, logo_target / filename)
-          print('25 bird icons and 24 available matching YOM Dental palette logos staged')
+          print('25 bird icons and 25 palette logo assignments staged (24 unique logo files)')
           '@ | python -
 
       - name: Convert all twenty-five uploaded bird recordings into offline WAV libraries
