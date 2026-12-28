@@ -44,7 +44,7 @@ class LauncherPreferencesV0167Tests(unittest.TestCase):
     def test_startup_uses_bird_chorus_and_start_uses_selected_palette(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
         self.assertIn("chorus_{volume}.wav", source)
-        self.assertIn("bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)", source)
+        self.assertIn("startup_audio.play_startup_chorus = _play_welcome_chorus", source)
 
 
 if __name__ == "__main__":
