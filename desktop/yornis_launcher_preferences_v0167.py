@@ -179,6 +179,10 @@ def _decorate(launcher) -> None:
         mode_box = launcher.ind_btn.master.master
         launcher._yornis_mode_box_v0167 = mode_box
         if not getattr(launcher, "_yornis_started_v0167", False):
+            try:
+                launcher._yornis_mode_box_pack_v0167 = mode_box.pack_info()
+            except Exception:
+                launcher._yornis_mode_box_pack_v0167 = {}
             mode_box.pack_forget()
     except Exception:
         return
@@ -285,28 +289,35 @@ def _decorate(launcher) -> None:
             import yornis_bird_signature_v01592 as bird_audio
             bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)
             launcher._yornis_started_v0167 = True
+            # Reveal the launcher's existing Individual / Research choices in
+            # place. Do not create a second, duplicate chooser window.
             try:
-                mode_box.pack_forget()
+                info = dict(getattr(launcher, "_yornis_mode_box_pack_v0167", {}) or {})
+                info.pop("in", None)
+                info.pop("before", None)
+                info.pop("after", None)
+                mode_box.pack(**info)
+                mode_box.lift()
+            except Exception:
+                try:
+                    mode_box.pack(fill="x", pady=(12, 0))
+                except Exception:
+                    pass
+            try:
+                panel.pack_forget()
             except Exception:
                 pass
-            chooser = tk.Toplevel(launcher)
-            chooser.title("YOM DENTAL · Selección de espacio de trabajo")
-            chooser.transient(launcher)
-            chooser.geometry("760x430")
-            chooser.minsize(620, 360)
-            shell = ttk.Frame(chooser, style="Elevated.TFrame", padding=26)
-            shell.pack(fill="both", expand=True, padx=20, pady=20)
-            ttk.Label(shell, text="¿Cómo deseas trabajar?", style="CardTitle.TLabel", anchor="center").pack(fill="x", pady=(12, 6))
-            ttk.Label(shell, text="Selecciona el espacio de trabajo para continuar.", style="Muted.TLabel", anchor="center").pack(fill="x", pady=(0, 22))
-            cards = ttk.Frame(shell, style="Panel.TFrame")
-            cards.pack(fill="both", expand=True)
-            def choose(mode):
-                launcher.finish(mode)
-            ttk.Button(cards, text="CASO INDIVIDUAL\nTrazado y análisis cefalométrico", style="Primary.TButton", command=lambda: choose("individual")).pack(side="left", fill="both", expand=True, padx=(0, 8), ipady=28)
-            ttk.Button(cards, text="INVESTIGACIÓN\nProtocolo, base de datos y hasta 1000 casos", style="Primary.TButton", command=lambda: choose("research")).pack(side="left", fill="both", expand=True, padx=(8, 0), ipady=28)
-            chooser.protocol("WM_DELETE_WINDOW", chooser.destroy)
-            chooser.update_idletasks()
-            chooser.geometry(f"+{(chooser.winfo_screenwidth()-chooser.winfo_width())//2}+{(chooser.winfo_screenheight()-chooser.winfo_height())//2}")
+            try:
+                launcher.question.configure(
+                    text="Elige tu espacio de trabajo",
+                    anchor="center", justify="center",
+                )
+                launcher.question_sub.configure(
+                    text="Caso individual o investigación.",
+                    anchor="center", justify="center",
+                )
+            except Exception:
+                pass
 
         launcher._yornis_start_button_v0167 = start_button
         _apply_typography(launcher, pref["font_family"], pref["font_size"], pref["font_bold"], pref["font_italic"])
