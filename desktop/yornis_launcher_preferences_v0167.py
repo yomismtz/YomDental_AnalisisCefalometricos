@@ -196,6 +196,15 @@ def _decorate(launcher) -> None:
 
         title = ttk.Label(panel, text="INICIAL", style="CardTitle.TLabel", anchor="center", justify="center")
         title.pack(fill="x", pady=(0, 8))
+        # The primary action is the visual anchor: centered and above all
+        # optional preferences. The mode chooser is opened directly on click.
+        pref = _prefs()
+        start_button = ttk.Button(
+            panel, text="INICIAR  →", style="Primary.TButton",
+            command=lambda: start(),
+        )
+        start_button.pack(anchor="center", pady=(2, 16), ipadx=34, ipady=8)
+
         controls = ttk.Frame(panel, style="Panel.TFrame")
         controls.pack(fill="x")
         pref = _prefs()
@@ -299,10 +308,7 @@ def _decorate(launcher) -> None:
             chooser.update_idletasks()
             chooser.geometry(f"+{(chooser.winfo_screenwidth()-chooser.winfo_width())//2}+{(chooser.winfo_screenheight()-chooser.winfo_height())//2}")
 
-        launcher._yornis_start_button_v0167 = ttk.Button(
-            panel, text="Iniciar  →", style="Primary.TButton", command=start,
-        )
-        launcher._yornis_start_button_v0167.pack(fill="x", pady=(12, 0))
+        launcher._yornis_start_button_v0167 = start_button
         _apply_typography(launcher, pref["font_family"], pref["font_size"], pref["font_bold"], pref["font_italic"])
         _install_horizontal_scroll(launcher)
     except Exception:
