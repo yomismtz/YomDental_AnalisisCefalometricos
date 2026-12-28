@@ -237,6 +237,26 @@ def save_settings(data: dict) -> None:
     SETTINGS_PATH.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
+def color_vision_mode() -> str:
+    """Return the persisted accessibility mode."""
+    try:
+        from yornis_accessibility_v0190 import normalize_mode
+        return normalize_mode(load_settings().get("color_vision_mode", "standard"))
+    except Exception:
+        return "standard"
+
+
+def set_color_vision_mode(mode: str) -> str:
+    """Persist the selected color-vision mode and reapply the active bird palette."""
+    from yornis_accessibility_v0190 import normalize_mode
+    selected = normalize_mode(mode)
+    settings = load_settings()
+    settings["color_vision_mode"] = selected
+    save_settings(settings)
+    apply_theme(current_theme_name(), persist=False)
+    return selected
+
+
 def current_theme_name() -> str:
     name = load_settings().get('theme', DEFAULT_THEME)
     return name if name in THEMES else DEFAULT_THEME
@@ -288,7 +308,14 @@ def contrast_audit() -> dict[str, float]:
 def apply_theme(name: str, persist: bool = True) -> dict:
     if name not in THEMES:
         name = DEFAULT_THEME
-    t = THEMES[name]
+    t = dict(THEMES[name])
+    try:
+        from yornis_accessibility_v0190 import tokens_for
+        accessible = tokens_for(color_vision_mode())
+        if accessible:
+            t.update(accessible)
+    except Exception:
+        pass
     # Mutate existing dictionaries in-place: modules that imported them keep the same references.
     p = base.PALETTE
     p.update({
