@@ -316,159 +316,24 @@ def _expand_workspace_chooser(launcher, mode_box) -> None:
 
 
 def _decorate(launcher) -> None:
-    if not hasattr(launcher, "main") or not hasattr(launcher, "ind_btn"):
+    """Apply preferences without inserting an intermediate launcher screen.
+
+    The main launcher already exposes the Individual and Research entry points.
+    Keep those choices visible from startup; typography and accessibility remain
+    available as preferences and must not gate access to either workflow.
+    """
+    if not hasattr(launcher, "main"):
         return
-    # The individual/research choices are deliberately deferred until Iniciar.
     try:
-        mode_box = launcher.ind_btn.master.master
-        launcher._yornis_mode_box_v0167 = mode_box
-        if not getattr(launcher, "_yornis_started_v0167", False):
-            try:
-                launcher._yornis_mode_box_pack_v0167 = mode_box.pack_info()
-            except Exception:
-                launcher._yornis_mode_box_pack_v0167 = {}
-            mode_box.pack_forget()
-    except Exception:
-        return
-
-    try:
-        palette_host = launcher.palette_cards[0].master if launcher.palette_cards else None
-        old = getattr(launcher, "_yornis_initial_panel_v0167", None)
-        if old is not None and old.winfo_exists():
-            old.destroy()
-        panel = ttk.Frame(launcher.main, style="Elevated.TFrame", padding=(16, 12))
-        if palette_host is not None:
-            panel.pack(fill="x", pady=(8, 12), before=palette_host)
-        else:
-            panel.pack(fill="x", pady=10)
-
-        title = ttk.Label(panel, text="INICIAL", style="CardTitle.TLabel", anchor="center", justify="center")
-        title.pack(fill="x", pady=(0, 8))
-        # The primary action is the visual anchor: centered and above all
-        # optional preferences. The mode chooser is opened directly on click.
         pref = _prefs()
-        start_button = ttk.Button(
-            panel, text="INICIAR  →", style="Primary.TButton",
-            command=lambda: start(),
+        _apply_typography(
+            launcher, pref["font_family"], pref["font_size"],
+            pref["font_bold"], pref["font_italic"],
         )
-        start_button.pack(anchor="center", pady=(2, 16), ipadx=34, ipady=8)
-
-        controls = ttk.Frame(panel, style="Panel.TFrame")
-        controls.pack(fill="x")
-        pref = _prefs()
-
-        ttk.Label(controls, text="Tipo de letra", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        family = ttk.Combobox(
-            controls, state="readonly", width=17,
-            values=FONT_FAMILIES,
-        )
-        family.set(pref["font_family"] if pref["font_family"] in FONT_FAMILIES else "Segoe UI")
-        family.pack(side="left", padx=(0, 14))
-
-        ttk.Label(controls, text="Tamaño", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        size = ttk.Combobox(
-            controls, state="readonly", width=5,
-            values=tuple(str(n) for n in FONT_SIZES),
-        )
-        size.set(str(pref["font_size"]))
-        size.pack(side="left")
-
-        bold_var = tk.BooleanVar(master=launcher, value=pref["font_bold"])
-        italic_var = tk.BooleanVar(master=launcher, value=pref["font_italic"])
-
-        def apply_preferences(_event=None):
-            chosen_family = family.get() or "Segoe UI"
-            try:
-                chosen_size = int(size.get())
-            except Exception:
-                chosen_size = 10
-            bold = bool(bold_var.get())
-            italic = bool(italic_var.get())
-            for key, value in (("font_family", chosen_family), ("font_size", chosen_size),
-                               ("font_bold", bold), ("font_italic", italic)):
-                _save_pref(key, value)
-            _apply_typography(launcher, chosen_family, chosen_size, bold, italic)
-            _install_horizontal_scroll(launcher)
-
-        family.bind("<<ComboboxSelected>>", apply_preferences)
-        size.bind("<<ComboboxSelected>>", apply_preferences)
-        ttk.Checkbutton(controls, text="Negritas", variable=bold_var, command=apply_preferences).pack(side="left", padx=(14, 4))
-        ttk.Checkbutton(controls, text="Cursivas", variable=italic_var, command=apply_preferences).pack(side="left", padx=4)
-
-        # Color-vision accessibility is independent of the selected bird palette.
-        from yornis_accessibility_v0190 import MODE_LABELS_ES
-        mode_values = tuple(MODE_LABELS_ES.values())
-        current_mode = yornis_theme.color_vision_mode()
-        mode_labels = {value: key for key, value in MODE_LABELS_ES.items()}
-        ttk.Label(controls, text="Accesibilidad visual", style="Muted.TLabel").pack(side="left", padx=(14, 6))
-        vision_mode = ttk.Combobox(controls, state="readonly", width=31, values=mode_values)
-        vision_mode.set(MODE_LABELS_ES[current_mode])
-        vision_mode.pack(side="left", padx=(0, 4))
-
-        def apply_vision_mode(_event=None):
-            selected = mode_labels.get(vision_mode.get(), "standard")
-            yornis_theme.set_color_vision_mode(selected)
-            try:
-                import yornis_modern_ui_v0160 as modern_ui
-                modern_ui.apply_modern_styles(launcher)
-                from yornis_aesthetic_v0180 import apply_premium_styles
-                apply_premium_styles(launcher)
-            except Exception:
-                pass
-
-        vision_mode.bind("<<ComboboxSelected>>", apply_vision_mode)
-        launcher._yornis_color_vision_mode_v0190 = vision_mode
-
-        launcher._yornis_initial_panel_v0167 = panel
-        launcher._yornis_font_family_v0167 = family
-        launcher._yornis_font_size_v0167 = size
-        launcher._yornis_color_vision_mode_v0190 = vision_mode
-        launcher.question.configure(text="INICIAL", anchor="center", justify="center")
-        launcher.question_sub.configure(
-            text="Configura la paleta, la tipografía y el tamaño de letra antes de iniciar.",
-            anchor="center", justify="center",
-        )
-
-        def start():
-            import yornis_bird_signature_v01592 as bird_audio
-            bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)
-            launcher._yornis_started_v0167 = True
-            # Reveal the launcher's existing Individual / Research choices in
-            # place. Do not create a second, duplicate chooser window.
-            try:
-                info = dict(getattr(launcher, "_yornis_mode_box_pack_v0167", {}) or {})
-                info.pop("in", None)
-                info.pop("before", None)
-                info.pop("after", None)
-                _expand_workspace_chooser(launcher, mode_box)
-            except Exception:
-                try:
-                    mode_box.pack(fill="x", pady=(12, 0))
-                except Exception:
-                    pass
-            try:
-                panel.pack_forget()
-            except Exception:
-                pass
-            try:
-                launcher.question.configure(
-                    text="Elige tu espacio de trabajo",
-                    anchor="center", justify="center",
-                )
-                launcher.question_sub.configure(
-                    text="Caso individual o investigación.",
-                    anchor="center", justify="center",
-                )
-            except Exception:
-                pass
-
-        launcher._yornis_start_button_v0167 = start_button
-        _apply_typography(launcher, pref["font_family"], pref["font_size"], pref["font_bold"], pref["font_italic"])
         _install_horizontal_scroll(launcher)
     except Exception:
-        # A presentation preference must never prevent the clinical launcher opening.
+        # Presentation preferences must never prevent the clinical launcher opening.
         return
-
 
 def install(launcher_class) -> bool:
     global _INSTALLED
