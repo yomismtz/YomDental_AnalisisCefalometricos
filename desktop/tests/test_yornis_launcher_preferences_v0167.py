@@ -23,7 +23,10 @@ class LauncherPreferencesV0167Tests(unittest.TestCase):
         self.assertIn('text="INICIAL"', source)
         self.assertIn('text="Iniciar  →"', source)
         self.assertIn("mode_box.pack_forget()", source)
-        self.assertIn("mode_box.pack(fill=\"x\", before=palette_host)", source)
+        self.assertIn('chooser = tk.Toplevel(launcher)', source)
+        self.assertIn('text="CASO INDIVIDUAL', source)
+        self.assertIn('text="INVESTIGACIÓN', source)
+        self.assertIn('launcher.finish(mode)', source)
 
     def test_bullet_copy_is_centered_and_wrap_width_scales_with_font(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
@@ -36,7 +39,7 @@ class LauncherPreferencesV0167Tests(unittest.TestCase):
         self.assertIn('orient="vertical"', source)
         self.assertIn("<Shift-MouseWheel>", source)
 
-    def test_startup_uses_ten_bird_chorus_and_start_uses_selected_palette(self):
+    def test_startup_uses_bird_chorus_and_start_uses_selected_palette(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
         self.assertIn("chorus_{volume}.wav", source)
         self.assertIn("bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)", source)
