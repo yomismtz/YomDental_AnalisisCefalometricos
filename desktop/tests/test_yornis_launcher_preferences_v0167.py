@@ -21,12 +21,12 @@ class LauncherPreferencesV0167Tests(unittest.TestCase):
     def test_initial_screen_defers_mode_selection_until_start(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
         self.assertIn('text="INICIAL"', source)
-        self.assertIn('text="Iniciar  →"', source)
+        self.assertIn('text="INICIAR  →"', source)
         self.assertIn("mode_box.pack_forget()", source)
-        self.assertIn('chooser = tk.Toplevel(launcher)', source)
-        self.assertIn('text="CASO INDIVIDUAL', source)
-        self.assertIn('text="INVESTIGACIÓN', source)
-        self.assertIn('launcher.finish(mode)', source)
+        self.assertIn("mode_box.pack(**info)", source)
+        self.assertIn('text="Elige tu espacio de trabajo"', source)
+        self.assertNotIn('chooser = tk.Toplevel(launcher)', source)
+        self.assertNotIn('launcher.finish(mode)', source)
 
     def test_bullet_copy_is_centered_and_wrap_width_scales_with_font(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
