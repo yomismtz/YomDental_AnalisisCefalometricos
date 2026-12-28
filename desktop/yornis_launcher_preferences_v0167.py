@@ -171,6 +171,73 @@ def _install_horizontal_scroll(launcher) -> None:
         pass
 
 
+def _expand_workspace_chooser(launcher, mode_box) -> None:
+    """Give the post-start workspace chooser the full launcher viewport."""
+    try:
+        launcher.update_idletasks()
+        screen_w = int(launcher.winfo_screenwidth())
+        screen_h = int(launcher.winfo_screenheight())
+        width = max(1100, min(screen_w - 48, 1720))
+        height = max(760, min(screen_h - 72, 1040))
+        launcher.geometry(f"{width}x{height}+24+24")
+        launcher.minsize(min(980, screen_w - 24), min(700, screen_h - 48))
+        # On Windows, zooming maximizes the available space without opening
+        # another window; fall back to the calculated large geometry elsewhere.
+        try:
+            launcher.state("zoomed")
+        except Exception:
+            pass
+    except Exception:
+        pass
+
+    try:
+        mode_box.pack(fill="both", expand=True, padx=24, pady=(24, 12))
+        mode_box.lift()
+        for child in mode_box.winfo_children():
+            try:
+                manager = child.winfo_manager()
+                if manager == "pack":
+                    info = child.pack_info()
+                    info.pop("in", None)
+                    info.pop("before", None)
+                    info.pop("after", None)
+                    info["fill"] = "both"
+                    info["expand"] = True
+                    info["padx"] = max(14, int(info.get("padx", 0) or 0))
+                    info["pady"] = max(14, int(info.get("pady", 0) or 0))
+                    child.pack_configure(**info)
+                elif manager == "grid":
+                    child.grid_configure(sticky="nsew", padx=14, pady=14)
+            except Exception:
+                pass
+        try:
+            for col in range(max(1, mode_box.grid_size()[0])):
+                mode_box.grid_columnconfigure(col, weight=1, uniform="workspace")
+            for row in range(max(1, mode_box.grid_size()[1])):
+                mode_box.grid_rowconfigure(row, weight=1)
+        except Exception:
+            pass
+        # Enlarge headings and explanatory copy while retaining the user's
+        # selected family and scale as much as possible.
+        pref = _prefs()
+        font = (pref["font_family"], max(12, pref["font_size"] + 2),
+                "bold" if pref["font_bold"] else "normal")
+        stack = list(mode_box.winfo_children())
+        while stack:
+            widget = stack.pop()
+            try:
+                if widget.winfo_class() in {"Label", "TLabel"}:
+                    text = str(widget.cget("text") or "")
+                    if text:
+                        widget.configure(font=font, wraplength=max(360, width // 3),
+                                         justify="center", anchor="center")
+                stack.extend(widget.winfo_children())
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
 def _decorate(launcher) -> None:
     if not hasattr(launcher, "main") or not hasattr(launcher, "ind_btn"):
         return
@@ -296,8 +363,7 @@ def _decorate(launcher) -> None:
                 info.pop("in", None)
                 info.pop("before", None)
                 info.pop("after", None)
-                mode_box.pack(**info)
-                mode_box.lift()
+                _expand_workspace_chooser(launcher, mode_box)
             except Exception:
                 try:
                     mode_box.pack(fill="x", pady=(12, 0))
