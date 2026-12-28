@@ -54,6 +54,32 @@ class WorkspaceUiTests(unittest.TestCase):
         self.assertEqual(ui.zoom_transform(1.0, 0, 0, 50, 50, 100)[0], 10.0)
         self.assertEqual(ui.zoom_transform(1.0, 0, 0, 50, 50, 0.001)[0], 0.04)
 
+    def test_center_image_preserves_zoom_and_centers_radiograph(self):
+        class Canvas:
+            def winfo_width(self): return 800
+            def winfo_height(self): return 600
+        calls=[]
+        app=SimpleNamespace(
+            image=SimpleNamespace(width=1000,height=500),
+            canvas=Canvas(),
+            zoom=0.5,
+            offx=12.0,
+            offy=20.0,
+            update_idletasks=lambda: None,
+            redraw=lambda: calls.append("redraw"),
+        )
+        # Exercise the installed class method through a minimal fake class.
+        class Fake:
+            pass
+        ui.install_individual(Fake)
+        app.__class__ = Fake
+        app._yom_zoom_var_v0169 = SimpleNamespace(set=lambda value: None)
+        self.assertTrue(app._yom_center_image_v0181())
+        self.assertEqual(app.zoom, 0.5)
+        self.assertEqual(app.offx, 150.0)
+        self.assertEqual(app.offy, 175.0)
+        self.assertEqual(calls, ["redraw"])
+
     def test_points_must_be_inside_image(self):
         image = SimpleNamespace(width=1000, height=800)
         self.assertTrue(ui.point_inside_image(image, (0, 0)))
