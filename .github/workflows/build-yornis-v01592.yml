@@ -544,14 +544,14 @@ jobs:
 
           - Interfaz modernizada con ttkbootstrap 2.2.7.
           - Botones, controles, tablas, pestañas y campos con estilo plano y espaciado moderno.
-          - Las trece paletas de aves mantienen sus colores y actualizan los controles en tiempo real.
+          - Las veinticinco paletas de aves mantienen sus colores y actualizan los controles en tiempo real.
           - Sistema visual aplicado al lanzador, caso individual e investigación.
           - 106 mediciones cefalométricas y 17 tablas de referencia conservadas.
           - Zoom visible (+, −, 100% y Ajustar), rueda centrada en el cursor y desplazamiento sin alterar coordenadas de la radiografía.
           - Calibración 1 y Calibración 2 integradas al inicio de Puntos anatómicos, con distancia real en mm y escala individual por radiografía.
           - Bloqueo de landmarks fuera de la imagen y corrección de coordenadas al arrastrar puntos.
           - Icono de Windows completo, transparente y multirresolución en el EXE, instalador y ventana.
-          - Trece grabaciones originales de aves, con sonido completo al cambiar de paleta y fragmentos cortos de inicio, incluidos para uso sin conexión.
+          - Veinticinco grabaciones originales de aves, con sonido completo al cambiar de paleta y fragmentos cortos de inicio, incluidos para uso sin conexión.
           - Motor cefalométrico en Python legible; se conserva la lógica de cálculo.
           - Respaldos de investigación AES con manifiesto SHA-256, integridad SQLite y restauración a una carpeta separada.
           - Instantáneas automáticas antes de migraciones de esquema.
@@ -562,7 +562,7 @@ jobs:
           '@ | Set-Content -Encoding utf8 release-notes.md
 
           # Use a unique release tag; v0.16.12 is already tied to an earlier build.
-          $tag='v0.16.12-build2'
+          $tag="v0.16.12-build-${{ github.run_id }}"
           $setup='dist-installer-yom-dental/YOM_Dental_Cefalometria_Setup_v0.16.12.exe'
           $portable='dist-installer-yom-dental/YOM_Dental_Cefalometria_v0.16.12_Portable.zip'
           $sums='dist-installer-yom-dental/SHA256SUMS.txt'
