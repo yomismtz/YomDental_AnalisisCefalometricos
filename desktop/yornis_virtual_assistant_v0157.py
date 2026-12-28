@@ -29,6 +29,18 @@ BIRD_PROFILES = {
     "Flamenco": {"tagline": "Te acompaña con equilibrio visual y una identidad serena.", "personality": "Elegante, atento y preciso.", "shape": "flamingo"},
     "Colorín siete colores": {"tagline": "Aporta diversidad cromática y energía a tu espacio de análisis.", "personality": "Versátil, vivaz y organizado.", "shape": "colorin"},
     "Tángara del paraíso": {"tagline": "Te guía con una identidad tropical y enfoque detallado.", "personality": "Observador, equilibrado y metódico.", "shape": "tangara"},
+    "Avestruz": {"tagline": "Te ayuda a mantener una visión amplia del análisis.", "personality": "Sereno, atento y práctico.", "shape": "ostrich"},
+    "Buitre": {"tagline": "Te acompaña en la revisión crítica de cada detalle.", "personality": "Observador y metódico.", "shape": "vulture"},
+    "Cardenal": {"tagline": "Destaca avisos y datos relevantes con claridad.", "personality": "Directo y preciso.", "shape": "cardinal"},
+    "Cisne": {"tagline": "Aporta equilibrio y orden a tu espacio de trabajo.", "personality": "Calmado y cuidadoso.", "shape": "swan"},
+    "Cóndor andino": {"tagline": "Te ayuda a observar el conjunto antes de interpretar.", "personality": "Analítico y estratégico.", "shape": "condor"},
+    "Cuervo": {"tagline": "Te guía en búsquedas y conexiones entre hallazgos.", "personality": "Curioso y resolutivo.", "shape": "raven"},
+    "Gallo": {"tagline": "Te orienta con señales visibles y pasos concretos.", "personality": "Enérgico y organizado.", "shape": "rooster"},
+    "Loro cabeza amarilla": {"tagline": "Te acompaña a navegar herramientas y referencias.", "personality": "Comunicativo y ágil.", "shape": "yellow-headed-parrot"},
+    "Pájaro carpintero": {"tagline": "Te ayuda a revisar cada punto con precisión.", "personality": "Constante y detallista.", "shape": "woodpecker"},
+    "Paloma": {"tagline": "Te acompaña con una interfaz equilibrada y clara.", "personality": "Tranquilo y consistente.", "shape": "dove"},
+    "Pato": {"tagline": "Te ayuda a avanzar paso a paso por el análisis.", "personality": "Práctico y adaptable.", "shape": "duck"},
+    "Pelícano": {"tagline": "Te orienta en tareas amplias y revisión de resultados.", "personality": "Paciente y organizado.", "shape": "pelican"},
 }
 
 GUIDES = [
@@ -191,12 +203,31 @@ def _draw_avatar(theme_name: str, size: int = 180) -> Image.Image:
 
 
 BUNDLE_ICON_FILES = {
-    "Agaporni": "Agaporni.png", "Tucán": "Tucan.png", "Pavorreal": "Pavorreal.png",
-    "Ninfa": "Ninfa.png", "Faisán": "Faisan.png", "Quetzal": "Quetzal.png",
-    "Guacamaya Roja": "Guacamaya_Roja.png", "Guacamaya Azul": "Guacamaya_Azul.png",
-    "Búho": "Búho.png", "Colibrí": "Colibrí.png", "Flamenco": "Flamenco.png",
+    "Agaporni": "Agaporni.png",
+    "Tucán": "Tucan.png",
+    "Pavorreal": "Pavorreal.png",
+    "Ninfa": "Ninfa.png",
+    "Faisán": "Faisan.png",
+    "Quetzal": "Quetzal.png",
+    "Guacamaya Roja": "Guacamaya_Roja.png",
+    "Guacamaya Azul": "Guacamaya_Azul.png",
+    "Búho": "Búho.png",
+    "Colibrí": "Colibrí.png",
+    "Flamenco": "Flamenco.png",
     "Colorín siete colores": "Colorin_siete_colores.png",
     "Tángara del paraíso": "Tangara_del_paraiso.png",
+    "Avestruz": "Avestruz.png",
+    "Buitre": "Buitre.png",
+    "Cardenal": "Cardenal.png",
+    "Cisne": "Cisne.png",
+    "Cóndor andino": "Condor_andino.png",
+    "Cuervo": "Cuervo.png",
+    "Gallo": "Gallo.png",
+    "Loro cabeza amarilla": "Loro_cabeza_amarilla.png",
+    "Pájaro carpintero": "Pajaro_carpintero.png",
+    "Paloma": "Paloma.png",
+    "Pato": "Pato.png",
+    "Pelícano": "Pelicano.png",
 }
 SOURCE_ICON_FILES = {
     "Agaporni": "Agapornis colorido en rama (1).png",
@@ -212,6 +243,18 @@ SOURCE_ICON_FILES = {
     "Flamenco": "Flamenco rosa de estilo adhesivo.png",
     "Colorín siete colores": "Colorín Siete Colores en Rama.png",
     "Tángara del paraíso": "Tángara del paraíso sobre una rama.png",
+    "Avestruz": "Avestruz.png",
+    "Buitre": "Buitre.png",
+    "Cardenal": "Cardenal rojo sobre rama verde.png",
+    "Cisne": "Cisne blanco.png",
+    "Cóndor andino": "Cóndor Andino.png",
+    "Cuervo": "Cuervo caricaturesco en rama.png",
+    "Gallo": "Gallo caricaturesco multicolor con cola majestuosa.png",
+    "Loro cabeza amarilla": "Loro cabeza amarilla.png",
+    "Pájaro carpintero": "Pájaro Carpintero en el Tronco.png",
+    "Paloma": "Paloma lavanda sobre rama verde.png",
+    "Pato": "Pato ánade.png",
+    "Pelícano": "Pelícano.png",
 }
 
 

@@ -26,6 +26,18 @@ BIRD_AUDIO_FILES = {
     "Flamenco": "Flamingo Bird Sound 🦩#shorts (mp3cut.net).mp3",
     "Colorín siete colores": "sonido colorin.mp3",
     "Tángara del paraíso": "Paradise Tanager (Tangara chilensis) #birds #birdsounds #birdsong (mp3cut.net).mp3",
+    "Avestruz": "avestruz.m4a",
+    "Buitre": "Buitre.m4a",
+    "Cardenal": "Cardenal.m4a",
+    "Cisne": "Cisne.m4a",
+    "Cóndor andino": "Condor.m4a",
+    "Cuervo": "cuervo.mp3",
+    "Gallo": "gallo.mp3",
+    "Loro cabeza amarilla": "Loro cabeza amarilla.m4a",
+    "Pájaro carpintero": "Pajaro carpintero.m4a",
+    "Paloma": "Paloma.m4a",
+    "Pato": "Pato anade.mp3",
+    "Pelícano": "pelicano.m4a",
 }
 
 

@@ -26,6 +26,18 @@ BIRD_COLOR_SWATCHES = {
     "Flamenco": ("#F28CB5", "#E94F8B", "#F6B7C9", "#F7D9DF", "#E86A55", "#F3A47D", "#35313B", "#FFF7F3", "#F7C5A7", "#B83E70"),
     "Colorín siete colores": ("#2455C5", "#21A9D6", "#28A65A", "#E53945", "#F5D52D", "#F28B35", "#713F91", "#F5F1E6", "#8B64B4", "#173A80"),
     "Tángara del paraíso": ("#164FA8", "#087F65", "#24B7B0", "#F0D52C", "#E84A42", "#F28B32", "#252B38", "#F5F3E9", "#68C8C0", "#B7D9E8"),
+    "Avestruz": ("#35383C", "#A77A4F", "#C89A5B", "#F7F1E7", "#B85D3E", "#87906B", "#B7B1A6", "#573C35", "#E9DCC8", "#202327"),
+    "Buitre": ("#53616D", "#7D8991", "#B38A55", "#F2F0E8", "#A95D43", "#82917C", "#C0C3C1", "#493D3A", "#E1E5E4", "#26313A"),
+    "Cardenal": ("#C51F35", "#7D1727", "#E0B33F", "#FFF7EC", "#E65A4F", "#477A4D", "#F1A39A", "#4A1D2C", "#F5DDE0", "#32141D"),
+    "Cisne": ("#687C91", "#AAB8C5", "#D9BD91", "#FFFCF6", "#D7AEB8", "#8298A8", "#D6D9DC", "#6D5265", "#F0EAF0", "#344353"),
+    "Cóndor andino": ("#30363B", "#66717A", "#A77B50", "#F5F1E8", "#9C4E3D", "#89949B", "#C4C2B9", "#543B37", "#E5E3DD", "#1F252A"),
+    "Cuervo": ("#34333E", "#51476D", "#7771A6", "#F3F0F7", "#514A83", "#687D9D", "#A9A4B7", "#292733", "#E7E2F0", "#191923"),
+    "Gallo": ("#C83232", "#3F7A45", "#E5B735", "#FFF5D8", "#E87532", "#2E6598", "#B78A4B", "#5C2630", "#F5E6B8", "#301D28"),
+    "Loro cabeza amarilla": ("#D9B52B", "#3C9654", "#277BB5", "#FFF8D9", "#E9872C", "#25A9A2", "#D94B45", "#28553C", "#F5EDB9", "#173C43"),
+    "Pájaro carpintero": ("#C92E36", "#292B31", "#F0E8D8", "#FFF9EF", "#E17B36", "#7B7771", "#D2B36C", "#6C252B", "#F1DAD6", "#242329"),
+    "Paloma": ("#8D83B8", "#66778E", "#5E9EAA", "#F7F5F3", "#D39AAE", "#91B8B5", "#C4C5D0", "#65546F", "#EAE5F2", "#343544"),
+    "Pato": ("#237C78", "#3B8C58", "#C49A3A", "#F6F3E6", "#D8B64D", "#3B83A0", "#A5B6A0", "#34534C", "#E0EFE5", "#1E3D3A"),
+    "Pelícano": ("#E47B72", "#F0A18A", "#42A5A5", "#FFF5EB", "#E6A14B", "#467D9B", "#A7C7C3", "#694A62", "#F8E1D7", "#263B4A"),
 }
 
 # Apply ten bird colors to the existing semantic theme slots while
@@ -139,6 +151,35 @@ THEMES = {
     },
 }
 
+_ADDITIONAL_THEME_DESCRIPTIONS = {
+    "Avestruz": "Carbón, arena, ocre y terracota inspirados en el avestruz.",
+    "Buitre": "Pizarra, gris mineral, cobre y tonos tierra.",
+    "Cardenal": "Rojo cardenal, granate, dorado y verde profundo.",
+    "Cisne": "Perla, azul grisáceo, champagne y rosa empolvado.",
+    "Cóndor andino": "Carbón, pizarra, marfil y cobre andino.",
+    "Cuervo": "Grafito, índigo, violeta y plata.",
+    "Gallo": "Rojo, verde, dorado y azul intenso.",
+    "Loro cabeza amarilla": "Amarillo vivo, verde tropical, azul y naranja.",
+    "Pájaro carpintero": "Rojo, negro, marfil y cobre.",
+    "Paloma": "Lavanda, gris azulado, rosa y turquesa suave.",
+    "Pato": "Verde pato, turquesa, bronce y crema.",
+    "Pelícano": "Coral, salmón, aqua y azul marino.",
+}
+for _bird, _colors in BIRD_COLOR_SWATCHES.items():
+    if _bird not in THEMES:
+        _pale, _dark = _colors[8], _colors[9]
+        THEMES[_bird] = {
+            "description_es": _ADDITIONAL_THEME_DESCRIPTIONS[_bird],
+            "bg": _pale, "panel": "#FFFFFF", "panel_alt": _pale,
+            "text": "#25242B", "muted": "#5B5862",
+            "primary": _colors[0], "primary_dark": _dark, "primary_soft": _pale,
+            "secondary": _colors[1], "secondary_dark": _dark,
+            "accent": _colors[2], "accent_soft": _pale,
+            "tertiary": _colors[4], "warning": _colors[5],
+            "danger": _colors[7], "canvas": _dark, "border": _colors[6],
+        }
+assert len(BIRD_COLOR_SWATCHES) == 25 and len(THEMES) == 25
+
 # Apply species swatches only after the semantic theme dictionaries exist.
 assert all(len(colors) == 10 for colors in BIRD_COLOR_SWATCHES.values()), 'Each bird palette must contain exactly ten colors.'
 _apply_bird_color_sets()
@@ -157,6 +198,17 @@ BRAND_LOGO_FILES = {
     "Flamenco": "Logotipo Dental Rosa Flamingo en 3D.png",
     "Colorín siete colores": "Logo dental Colorn de 7 colorese.png",
     "Tángara del paraíso": "Logotipo Yom DentalTángara del paraíso.png",
+    "Avestruz": "Yom_Dental_Avestruz.png",
+    "Buitre": "Logo dental Yom buitre.png",
+    "Cardenal": "Logotipo Yom Dental Cardenal.png",
+    "Cisne": "Logo Yom Dental con Cisne.png",
+    "Cóndor andino": "Logo Yom Dental con cóndor andino.png",
+    "Loro cabeza amarilla": "Logotipo Yom Dental Loro.png",
+    "Pájaro carpintero": "Logotipo Yom Dental pájaro carpintero.png",
+    "Paloma": "Logotipo Yom Dental Paloma.png",
+    "Pato": "Logo Yom Dental Pato aande.png",
+    "Pelícano": "Logotipo Yom Dental con pelícano multicolor.png",
+    "Gallo": "Logotipo Yom Dental Multicolor.png",
 }
 
 
@@ -274,6 +326,6 @@ def apply_theme(name: str, persist: bool = True) -> dict:
 
 
 def theme_names() -> list[str]:
-    return list(THEMES)
+    return sorted(THEMES, key=lambda name: name.casefold())
 
 apply_theme(current_theme_name(), persist=False)
