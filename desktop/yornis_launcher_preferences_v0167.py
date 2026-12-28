@@ -22,6 +22,8 @@ def _prefs() -> dict:
     return {
         "font_family": str(data.get("font_family", "Segoe UI")),
         "font_size": max(9, min(32, int(data.get("font_size", 10)))),
+        "font_bold": bool(data.get("font_bold", False)),
+        "font_italic": bool(data.get("font_italic", False)),
     }
 
 
@@ -72,8 +74,8 @@ def _play_welcome_chorus(root=None, *, force: bool = False) -> None:
         launch()
 
 
-def _apply_typography(root, family: str, size: int) -> None:
-    font = (family, size)
+def _apply_typography(root, family: str, size: int, bold: bool = False, italic: bool = False) -> None:
+    font = (family, size, "bold" if bold else "normal", "italic" if italic else "roman")
     scale = size / 10.0
     stack = [root]
     while stack:
@@ -214,19 +216,27 @@ def _decorate(launcher) -> None:
         size.set(str(pref["font_size"]))
         size.pack(side="left")
 
+        bold_var = tk.BooleanVar(master=launcher, value=pref["font_bold"])
+        italic_var = tk.BooleanVar(master=launcher, value=pref["font_italic"])
+
         def apply_preferences(_event=None):
             chosen_family = family.get() or "Segoe UI"
             try:
                 chosen_size = int(size.get())
             except Exception:
                 chosen_size = 10
-            _save_pref("font_family", chosen_family)
-            _save_pref("font_size", chosen_size)
-            _apply_typography(launcher, chosen_family, chosen_size)
+            bold = bool(bold_var.get())
+            italic = bool(italic_var.get())
+            for key, value in (("font_family", chosen_family), ("font_size", chosen_size),
+                               ("font_bold", bold), ("font_italic", italic)):
+                _save_pref(key, value)
+            _apply_typography(launcher, chosen_family, chosen_size, bold, italic)
             _install_horizontal_scroll(launcher)
 
         family.bind("<<ComboboxSelected>>", apply_preferences)
         size.bind("<<ComboboxSelected>>", apply_preferences)
+        ttk.Checkbutton(controls, text="Negritas", variable=bold_var, command=apply_preferences).pack(side="left", padx=(14, 4))
+        ttk.Checkbutton(controls, text="Cursivas", variable=italic_var, command=apply_preferences).pack(side="left", padx=4)
 
         launcher._yornis_initial_panel_v0167 = panel
         launcher._yornis_font_family_v0167 = family
@@ -241,26 +251,34 @@ def _decorate(launcher) -> None:
             import yornis_bird_signature_v01592 as bird_audio
             bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)
             launcher._yornis_started_v0167 = True
-            launcher.question.configure(
-                text="¿Cómo deseas trabajar?",
-                anchor="center", justify="center",
-            )
-            launcher.question_sub.configure(
-                text="Selecciona el flujo después de configurar tu espacio de trabajo.",
-                anchor="center", justify="center",
-            )
-            mode_box.pack(fill="x", before=palette_host) if palette_host is not None else mode_box.pack(fill="x")
             try:
-                launcher._scroll_canvas.update_idletasks()
-                launcher._scroll_canvas.configure(scrollregion=launcher._scroll_canvas.bbox("all"))
+                mode_box.pack_forget()
             except Exception:
                 pass
+            chooser = tk.Toplevel(launcher)
+            chooser.title("YOM DENTAL · Selección de espacio de trabajo")
+            chooser.transient(launcher)
+            chooser.geometry("760x430")
+            chooser.minsize(620, 360)
+            shell = ttk.Frame(chooser, style="Elevated.TFrame", padding=26)
+            shell.pack(fill="both", expand=True, padx=20, pady=20)
+            ttk.Label(shell, text="¿Cómo deseas trabajar?", style="CardTitle.TLabel", anchor="center").pack(fill="x", pady=(12, 6))
+            ttk.Label(shell, text="Selecciona el espacio de trabajo para continuar.", style="Muted.TLabel", anchor="center").pack(fill="x", pady=(0, 22))
+            cards = ttk.Frame(shell, style="Panel.TFrame")
+            cards.pack(fill="both", expand=True)
+            def choose(mode):
+                launcher.finish(mode)
+            ttk.Button(cards, text="CASO INDIVIDUAL\nTrazado y análisis cefalométrico", style="Primary.TButton", command=lambda: choose("individual")).pack(side="left", fill="both", expand=True, padx=(0, 8), ipady=28)
+            ttk.Button(cards, text="INVESTIGACIÓN\nProtocolo, base de datos y hasta 1000 casos", style="Primary.TButton", command=lambda: choose("research")).pack(side="left", fill="both", expand=True, padx=(8, 0), ipady=28)
+            chooser.protocol("WM_DELETE_WINDOW", chooser.destroy)
+            chooser.update_idletasks()
+            chooser.geometry(f"+{(chooser.winfo_screenwidth()-chooser.winfo_width())//2}+{(chooser.winfo_screenheight()-chooser.winfo_height())//2}")
 
         launcher._yornis_start_button_v0167 = ttk.Button(
             panel, text="Iniciar  →", style="Primary.TButton", command=start,
         )
         launcher._yornis_start_button_v0167.pack(fill="x", pady=(12, 0))
-        _apply_typography(launcher, pref["font_family"], pref["font_size"])
+        _apply_typography(launcher, pref["font_family"], pref["font_size"], pref["font_bold"], pref["font_italic"])
         _install_horizontal_scroll(launcher)
     except Exception:
         # A presentation preference must never prevent the clinical launcher opening.
