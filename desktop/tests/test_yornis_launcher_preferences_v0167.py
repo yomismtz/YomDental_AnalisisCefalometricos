@@ -18,20 +18,17 @@ class LauncherPreferencesV0167Tests(unittest.TestCase):
         self.assertIn(10, preferences.FONT_SIZES)
         self.assertIn(24, preferences.FONT_SIZES)
 
-    def test_initial_screen_defers_mode_selection_until_start(self):
+    def test_main_launcher_does_not_insert_intermediate_workspace_screen(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
-        self.assertIn('text="INICIAL"', source)
-        self.assertIn('text="INICIAR  →"', source)
-        self.assertIn("mode_box.pack_forget()", source)
-        self.assertIn("_expand_workspace_chooser(launcher, mode_box)", source)
-        self.assertIn('launcher.state("zoomed")', source)
-        self.assertIn('mode_box.pack(fill="both", expand=True', source)
-        self.assertIn("_BIRD_ICON_FILES", source)
-        self.assertIn("yornis_theme.current_theme_name()", source)
-        self.assertIn("_yornis_workspace_bird_image_v0190", source)
-        self.assertIn('text="Elige tu espacio de trabajo"', source)
-        self.assertNotIn('chooser = tk.Toplevel(launcher)', source)
-        self.assertNotIn('launcher.finish(mode)', source)
+        decorate = source.split("def _decorate(launcher) -> None:", 1)[1].split("\ndef install(", 1)[0]
+        self.assertIn("main launcher already exposes", decorate)
+        self.assertNotIn('text="INICIAL"', decorate)
+        self.assertNotIn('text="INICIAR  →"', decorate)
+        self.assertNotIn("mode_box.pack_forget()", decorate)
+        self.assertNotIn("_expand_workspace_chooser(launcher, mode_box)", decorate)
+        self.assertNotIn('text="Elige tu espacio de trabajo"', decorate)
+        self.assertIn("_apply_typography(", decorate)
+        self.assertIn("_install_horizontal_scroll(launcher)", decorate)
 
     def test_bullet_copy_is_centered_and_wrap_width_scales_with_font(self):
         source = Path(preferences.__file__).read_text(encoding="utf-8")
