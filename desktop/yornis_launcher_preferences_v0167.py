@@ -171,6 +171,57 @@ def _install_horizontal_scroll(launcher) -> None:
         pass
 
 
+_BIRD_ICON_FILES = {
+    "Agaporni": "Agapornis colorido en rama (1).png",
+    "Tucán": "Tucán colorido de estilo mascotín.png",
+    "Pavorreal": "Pavo caricaturesco con cola vibrante.png",
+    "Ninfa": "Cacatúa Ninfa Adorable en Perfil.png",
+    "Faisán": "Faisán colorido de estilo caricaturesco.png",
+    "Quetzal": "Quetzal Adorable de Plumas Esmeralda.png",
+    "Guacamaya Roja": "Guacamaya roja colorida en vuelo (1).png",
+    "Guacamaya Azul": "Guacamayo azul y amarillo caricaturesco.png",
+    "Búho": "Búho real sobre rama con hojas.png",
+    "Colibrí": "Colibrí.png",
+    "Flamenco": "Flamenco rosa de estilo adhesivo.png",
+    "Colorín siete colores": "Colorín Siete Colores en Rama.png",
+    "Tángara del paraíso": "Tángara del paraíso sobre una rama.png",
+    "Avestruz": "Avestruz.png",
+    "Buitre": "Buitre.png",
+    "Cardenal": "Cardenal rojo sobre rama verde.png",
+    "Cisne": "Cisne blanco.png",
+    "Cóndor andino": "Cóndor Andino.png",
+    "Cuervo": "Cuervo caricaturesco en rama.png",
+    "Gallo": "Gallo caricaturesco multicolor con cola majestuosa.png",
+    "Loro cabeza amarilla": "Loro cabeza amarilla.png",
+    "Pájaro carpintero": "Pájaro Carpintero en el Tronco.png",
+    "Paloma": "Paloma lavanda sobre rama verde.png",
+    "Pato": "Pato ánade.png",
+    "Pelícano": "Pelícano.png",
+}
+
+
+def _bird_icon_file(theme_name: str):
+    from pathlib import Path
+    import sys
+    filename = _BIRD_ICON_FILES.get(theme_name)
+    if not filename:
+        return None
+    roots = []
+    if getattr(sys, "frozen", False) or hasattr(sys, "_MEIPASS"):
+        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        roots.extend((root / "assets" / "bird-palettes" / "icons",
+                      root / "assets" / "icons", root / "assets"))
+    else:
+        desktop = Path(__file__).resolve().parent
+        roots.extend((desktop.parent / "assets" / "bird-palettes" / "icons",
+                      desktop / "assets"))
+    for folder in roots:
+        candidate = folder / filename
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _expand_workspace_chooser(launcher, mode_box) -> None:
     """Give the post-start workspace chooser the full launcher viewport."""
     try:
@@ -191,6 +242,32 @@ def _expand_workspace_chooser(launcher, mode_box) -> None:
         pass
 
     try:
+        # Palette bird becomes the visual signature of the workspace chooser.
+        try:
+            old_bird = getattr(launcher, "_yornis_workspace_bird_v0190", None)
+            if old_bird is not None and old_bird.winfo_exists():
+                old_bird.destroy()
+            bird_path = _bird_icon_file(yornis_theme.current_theme_name())
+            if bird_path is not None:
+                bird_image = tk.PhotoImage(file=str(bird_path))
+                max_side = 180
+                factor = max(1, (max(bird_image.width(), bird_image.height()) + max_side - 1) // max_side)
+                if factor > 1:
+                    bird_image = bird_image.subsample(factor, factor)
+                bird_holder = ttk.Frame(mode_box, style="Panel.TFrame")
+                bird_holder.pack(side="top", fill="x", padx=10, pady=(4, 12), before=mode_box.winfo_children()[0] if mode_box.winfo_children() else None)
+                bird_label = ttk.Label(bird_holder, image=bird_image, style="Panel.TLabel")
+                bird_label.pack(anchor="center")
+                bird_caption = ttk.Label(
+                    bird_holder,
+                    text=f"Tu espacio de trabajo · {yornis_theme.current_theme_name()}",
+                    style="Muted.TLabel", anchor="center",
+                )
+                bird_caption.pack(anchor="center", pady=(2, 0))
+                launcher._yornis_workspace_bird_v0190 = bird_holder
+                launcher._yornis_workspace_bird_image_v0190 = bird_image
+        except Exception:
+            pass
         mode_box.pack(fill="both", expand=True, padx=24, pady=(24, 12))
         mode_box.lift()
         for child in mode_box.winfo_children():
