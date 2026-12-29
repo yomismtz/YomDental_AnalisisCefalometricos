@@ -171,7 +171,7 @@ def reference_for(variable: Variable, sex: str = "", age: float | None = None, p
         growth_age = min(years, 18.0)
         if variable.name == "Profundidad facial FH/N-Pg":
             norm = 83.0 + (growth_age - 3.0) / 3.0
-            if years > 18 and sex.casefold() in {"male", "masculino", "hombre"}:
+            if years > 18 and str(sex).casefold() in {"male", "masculino", "hombre"}:
                 norm = min(90.0, 88.0 + (years - 18.0) / 3.0)
             return f"{norm:.1f}° ±3° para {years:g} años · norma etaria de Ricketts; usar Porion verdadero"
         if variable.name == "Plano mandibular FH/Go-Me":
