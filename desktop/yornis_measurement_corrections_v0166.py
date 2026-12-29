@@ -53,9 +53,9 @@ def install() -> None:
         elif analysis == "Steiner" and name == "Pog a NB":
             changes.update(ref="2 mm aprox.; media histórica sin banda validada", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "Convexidad A a N-Pg":
-            changes.update(ref="≈2 mm a los 9 años; ajustar por edad según Ricketts, sin corte automático", lo=None, hi=None)
+            changes.update(ref="≈3.1 mm a los 9 años (interpolación de la cue sheet: 4.5 mm a los 3 años y 1.0 mm a los 18); ajustar por edad, sin corte automático", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "L1 a A-Pg":
-            changes.update(ref="1 mm; desviación clínica ±2 mm (no DE); referencia dependiente de edad y población, sin límite fijo", lo=None, hi=None)
+            changes.update(ref="+1 mm anterior a A-Pg; media descriptiva de la cue sheet, sin banda universal", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "U1 a A-Pg":
             changes.update(ref="Descriptiva; sin norma universal adoptada", lo=None, hi=None)
         updated.append(replace(measurement, **changes) if changes else measurement)
@@ -113,9 +113,9 @@ def install() -> None:
                 "L1 a A-Pg (°)",
                 "acute",
                 ("L1i", "L1a", "A", "Pg"),
-                "22° ±4° (banda clínica posterior; no DE original)",
-                18.0,
-                26.0,
+                "Descriptiva; no forma parte de los 5 factores VERT ni tiene norma universal fijada aquí",
+                None,
+                None,
                 "°",
                 "Ricketts 1960",
             )
