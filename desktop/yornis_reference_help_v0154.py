@@ -57,7 +57,7 @@ TABLES = [
             _row("Ángulo interincisal","135.4°","±5.8°","Ángulo menor: mayor proinclinación relativa de incisivos; integrar con el patrón dentario.","Relación interincisal cercana a la media histórica de Downs.","Ángulo mayor: mayor retroinclinación relativa; integrar con el patrón dentario."),
             _row("L1/plano oclusal","14.5°","±3.5° (desviación de 90°)","Desviación menor que la media; incisivo inferior más próximo a perpendicular respecto al plano oclusal.","Desviación de referencia respecto a 90°; no confundir con el ángulo obtuso bruto.","Desviación mayor que la media; revisar inclinación del incisivo inferior."),
             _row("L1/plano mandibular","1.4°","±3.8° (desviación de 90°)","Desviación negativa: incisivo inferior retroinclinado respecto a la perpendicular mandibular.","Desviación cercana a la media histórica de Downs.","Desviación positiva: incisivo inferior proinclinado respecto a la perpendicular mandibular."),
-            _row("U1 a A–Pg","2.7 mm","±1.8 mm","Borde incisal posterior a A–Pg (valor firmado negativo); valorar posición dentaria y perfil.","Distancia media histórica; positiva si U1 está anterior a A–Pg. Requiere calibración.","Borde incisal más anterior a A–Pg; valorar protrusión dentoalveolar."),
+            _row("U1 a A–Pg","2.7 mm","±1.8 mm","Menor protrusión respecto a la media; si el valor es negativo, el borde incisal queda posterior a A–Pg.","Distancia media histórica; positiva si U1 está anterior a A–Pg. Requiere calibración.","Mayor protrusión del incisivo superior respecto a A–Pg."),
         ],
     },
     {
