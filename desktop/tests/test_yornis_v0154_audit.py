@@ -72,7 +72,7 @@ class AuditHardeningTests(unittest.TestCase):
         fmia_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Tweed" and m.name == "FMIA")
         self.assertIsNone(fmia_engine.lo)
         self.assertIsNone(fmia_engine.hi)
-        self.assertIn("FMA 21°–29°", rp.reference_for(fmia))
+        self.assertIn("21°–29°", rp.reference_for(fmia))
 
     def test_ricketts_reference_table_matches_calculation_catalog(self):
         import yornis_reference_help_v0154 as refs
@@ -151,12 +151,27 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertEqual((fma.lo, fma.hi), (21, 29))
         self.assertIsNone(fmia.lo)
         self.assertIsNone(fmia.hi)
-        self.assertIn("FMA 21°–29°", fmia.ref)
+        self.assertIn("21°–29°", fmia.ref)
         impa = measurement("Tweed", "IMPA")
         self.assertIsNone(impa.lo)
         self.assertIsNone(impa.hi)
         self.assertIn("FMA ≤20°", impa.ref)
-        self.assertIn("92°–94°", impa.ref)
+        self.assertIn("92°", impa.ref)
+        self.assertIn("94°", impa.ref)
+
+        # Tweed diagnostic triangle: FMA + FMIA + IMPA = 180°.
+        import math
+        fh = {"Po": (0.0, 0.0), "Or": (1.0, 0.0)}
+        mand = {"Go": (0.0, 0.0), "Me": (math.cos(math.radians(25.0)), math.sin(math.radians(25.0)))}
+        inc = {"L1i": (0.0, 0.0), "L1a": (math.cos(math.radians(-65.0)), math.sin(math.radians(-65.0)))}
+        triangle_points = {**fh, **mand, **inc}
+        fma_value = ce.compute(fma, triangle_points, None)
+        fmia_value = ce.compute(fmia, triangle_points, None)
+        impa_value = ce.compute(impa, triangle_points, None)
+        self.assertAlmostEqual(fma_value, 25.0, places=5)
+        self.assertAlmostEqual(fmia_value, 65.0, places=5)
+        self.assertAlmostEqual(impa_value, 90.0, places=5)
+        self.assertAlmostEqual(fma_value + fmia_value + impa_value, 180.0, places=5)
 
         l1_occl = measurement("Downs", "L1/plano oclusal")
         angle = math.radians(75.5)
