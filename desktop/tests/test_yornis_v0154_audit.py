@@ -165,7 +165,7 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIn("desviación respecto a 90°", l1_occl.ref)
 
         l1_mp = measurement("Downs", "L1/plano mandibular")
-        mp_points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "Go": (0.0, 0.0), "Me": (math.cos(math.radians(88.6)), math.sin(math.radians(88.6)))}
+        mp_points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "Go": (0.0, 0.0), "Me": (math.cos(math.radians(91.4)), math.sin(math.radians(91.4)))}
         self.assertAlmostEqual(ce.compute(l1_mp, mp_points, None), 1.4, places=5)
         self.assertEqual((l1_mp.lo, l1_mp.hi), (-2.4, 5.2))
 
