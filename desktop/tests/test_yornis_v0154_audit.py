@@ -220,8 +220,8 @@ class AuditHardeningTests(unittest.TestCase):
         se = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "SE")
         # SN is vertical; Pg/CI project horizontally onto SN. S-to-projection is 50/22 px.
         points = {"S": (0.0, 0.0), "N": (0.0, 100.0), "Pg": (30.0, 50.0), "CI": (-13.0, 40.0)}
-        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 0.0, places=5)
-        self.assertAlmostEqual(engine.compute(se, points, 2.0), 0.0, places=5)
+        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 100.0, places=5)
+        self.assertAlmostEqual(engine.compute(se, points, 2.0), 80.0, places=5)
         # For SL/SE the intended distance is along SN from S to the projected point,
         # not the perpendicular offset from Pg/CI to SN.
         points["Pg"] = (30.0, 25.0)
