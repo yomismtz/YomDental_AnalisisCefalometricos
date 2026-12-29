@@ -58,7 +58,7 @@ class AuditHardeningTests(unittest.TestCase):
 
     # 103 registered automatic measurements in the active calculation catalog.
     def test_calculation_engine_contains_106_registered_measurements(self):
-        self.assertEqual(len(engine.MEASUREMENTS), 103)
+        self.assertEqual(len(engine.MEASUREMENTS), 104)
 
     def test_reference_catalog_count_and_fma_norm_are_consistent(self):
         import yornis_reference_help_v0154 as refs
@@ -162,6 +162,20 @@ class AuditHardeningTests(unittest.TestCase):
         angle = math.radians(75.5)
         points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "OcP": (0.0, 0.0), "OcA": (math.cos(angle), math.sin(angle))}
         self.assertAlmostEqual(ce.compute(l1_occl, points, None), 14.5, places=5)
+        self.assertIn("desviación respecto a 90°", l1_occl.ref)
+
+        l1_mp = measurement("Downs", "L1/plano mandibular")
+        mp_points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "Go": (0.0, 0.0), "Me": (math.cos(math.radians(88.6)), math.sin(math.radians(88.6)))}
+        self.assertAlmostEqual(ce.compute(l1_mp, mp_points, None), 1.4, places=5)
+        self.assertEqual((l1_mp.lo, l1_mp.hi), (-2.4, 5.2))
+
+        interincisal = measurement("Downs", "Ángulo interincisal")
+        inter_points = {"U1i": (0.0, 0.0), "U1a": (1.0, 0.0), "L1i": (0.0, 0.0), "L1a": (math.cos(math.radians(135.4)), math.sin(math.radians(135.4)))}
+        self.assertAlmostEqual(ce.compute(interincisal, inter_points, None), 135.4, places=5)
+
+        u1_apg = measurement("Downs", "U1 a A–Pg")
+        self.assertEqual(u1_apg.unit, "mm")
+        self.assertEqual((u1_apg.lo, u1_apg.hi), (0.9, 4.5))
 
         convexity = measurement("Downs", "Ángulo de convexidad")
         anterior = {"N": (0.0, 0.0), "A": (1.0, 5.0), "Pg": (0.0, 10.0)}
@@ -205,6 +219,10 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIn("L1/plano oclusal", downs_rows)
         self.assertIn("L1/plano mandibular", downs_rows)
         self.assertIn("U1 a A–Pg", downs_rows)
+        self.assertIn("Ángulo interincisal", downs_rows)
+        self.assertEqual(downs_rows["Ángulo interincisal"][1:3], ("135.4°", "±5.8°"))
+        self.assertEqual(downs_rows["L1/plano mandibular"][1:3], ("1.4°", "±3.8° (desviación de 90°)"))
+        self.assertEqual(downs_rows["U1 a A–Pg"][1:3], ("2.7 mm", "±1.8 mm"))
         engine_downs = {m.name for m in engine.MEASUREMENTS if m.analysis == "Downs"}
         self.assertEqual(set(downs_rows), engine_downs)
 
