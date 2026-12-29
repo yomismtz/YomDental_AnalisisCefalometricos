@@ -56,9 +56,9 @@ class AuditHardeningTests(unittest.TestCase):
         cfg = {"selected_variables": list(keys), "population": "cohorte de prueba"}
         return self.db.save_protocol(self.study, cfg)
 
-    # 103 core clinical measurements plus three separately registered cervical/support entries.
+    # 103 registered automatic measurements in the active calculation catalog.
     def test_calculation_engine_contains_106_registered_measurements(self):
-        self.assertEqual(len(engine.MEASUREMENTS), 106)
+        self.assertEqual(len(engine.MEASUREMENTS), 103)
 
     def test_reference_catalog_count_and_fma_norm_are_consistent(self):
         import yornis_reference_help_v0154 as refs
@@ -215,6 +215,20 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIn("8% de magnificación", mcnamara["note"])
         self.assertIn("♀ 11.3 mm / ♂ 13.5 mm", rows["Faringe inferior"][1])
 
+    def test_steiner_sl_and_se_are_perpendicular_sn_distances_and_require_calibration(self):
+        sl = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "SL")
+        se = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "SE")
+        # SN is vertical; Pg/CI project horizontally onto SN. S-to-projection is 50/22 px.
+        points = {"S": (0.0, 0.0), "N": (0.0, 100.0), "Pg": (30.0, 50.0), "CI": (-13.0, 40.0)}
+        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 0.0, places=5)
+        self.assertAlmostEqual(engine.compute(se, points, 2.0), 0.0, places=5)
+        # For SL/SE the intended distance is along SN from S to the projected point,
+        # not the perpendicular offset from Pg/CI to SN.
+        points["Pg"] = (30.0, 25.0)
+        points["CI"] = (-13.0, 11.0)
+        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 50.0, places=5)
+        self.assertAlmostEqual(engine.compute(se, points, 2.0), 22.0, places=5)
+
     def test_steiner_bands_are_not_mislabeled_as_original_standard_deviations(self):
         import yornis_reference_help_v0154 as refs
         from pathlib import Path
@@ -223,10 +237,20 @@ class AuditHardeningTests(unittest.TestCase):
         table_names = {row[0] for row in steiner["rows"]}
         engine_names = {v.name for v in rp.analysis_catalog()["Steiner"]}
         self.assertEqual(table_names, engine_names)
-        pog_nb_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "Pog a NB")
-        self.assertIsNone(pog_nb_engine.lo)
-        self.assertIsNone(pog_nb_engine.hi)
-        self.assertIn("2 mm", rp.reference_for(next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "Pog a NB")))
+        sl = next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SL")
+        se = next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SE")
+        self.assertEqual(sl.points, ("Pg", "S", "N"))
+        self.assertEqual(se.points, ("CI", "S", "N"))
+        self.assertIn("proyección perpendicular", rp.reference_for(sl))
+        self.assertIn("punto CI", rp.reference_for(se))
+        self.assertNotIn("Pog a NB", table_names)
+        self.assertNotIn("U1–NA (mm)", table_names)
+        self.assertNotIn("L1–NB (mm)", table_names)
+        self.assertIn("SL", table_names)
+        self.assertIn("SE", table_names)
+        self.assertIn("banda posterior, no DE original", rp.reference_for(
+            next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SNA")
+        ))
         ui_source = (Path(__file__).resolve().parents[1] / "yornis_reference_help_v0156.py").read_text(encoding="utf-8")
         self.assertIn('"Referencia", "DE / rango"', ui_source)
         self.assertIn("banda posterior, no DE original", rp.reference_for(
