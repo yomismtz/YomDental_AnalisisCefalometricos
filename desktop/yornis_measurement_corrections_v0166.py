@@ -31,15 +31,15 @@ def install() -> None:
         elif analysis == "Tweed" and name == "FMIA":
             changes.update(
                 ref=(
-                    "Objetivo condicional: ≈68° si FMA 21°–29°; "
-                    "≈65° si FMA ≥30°; si FMA ≤20°, valorar IMPA y no aplicar FMIA fijo."
+                    "Objetivo condicional de Tweed: FMIA ≈68° si FMA está en el intervalo clásico 20°–30° (operativamente 21°–29°); "
+                    "FMIA ≈65° si FMA ≥30°; si FMA ≤20°, no imponer FMIA fijo y valorar IMPA."
                 ),
                 lo=None,
                 hi=None,
             )
         elif analysis == "Tweed" and name == "IMPA":
             changes.update(
-                ref="90° ±5° histórico; con FMA ≤20°, el límite superior publicado para IMPA varía según fuente/edición (≈92°–94°); no aplicar un corte automático.",
+                ref="Media histórica ≈90° (rango 85°–95°); con FMA ≤20° Tweed recomendó no exceder 94° en sus publicaciones/interview; algunos textos posteriores adoptan 92°. Registrar la fuente/edición y no automatizar el corte.",
                 lo=None,
                 hi=None,
             )
