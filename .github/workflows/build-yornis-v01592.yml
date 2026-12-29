@@ -5,7 +5,7 @@ name: Build YOM Dental · Cefalometría
 
 on:
   push:
-    branches: [main, fix/original-bird-recordings-v0163]
+    branches: [main, fix/original-bird-recordings-v0163, feature/color-vision-accessibility-v0190]
     paths:
       - 'desktop/**'
       - 'assets/bird-palettes/**'
