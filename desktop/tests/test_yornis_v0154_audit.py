@@ -176,6 +176,9 @@ class AuditHardeningTests(unittest.TestCase):
         u1_apg = measurement("Downs", "U1 a A–Pg")
         self.assertEqual(u1_apg.unit, "mm")
         self.assertEqual((u1_apg.lo, u1_apg.hi), (0.9, 4.5))
+        self.assertAlmostEqual(ce.compute(u1_apg, {"U1i": (2.7, 5.0), "A": (0.0, 0.0), "Pg": (0.0, 10.0)}, 1.0), 2.7, places=5)
+        with self.assertRaises(ValueError):
+            ce.compute(u1_apg, {"U1i": (2.7, 5.0), "A": (0.0, 0.0), "Pg": (0.0, 10.0)}, None)
 
         convexity = measurement("Downs", "Ángulo de convexidad")
         anterior = {"N": (0.0, 0.0), "A": (1.0, 5.0), "Pg": (0.0, 10.0)}
