@@ -56,9 +56,9 @@ class AuditHardeningTests(unittest.TestCase):
         cfg = {"selected_variables": list(keys), "population": "cohorte de prueba"}
         return self.db.save_protocol(self.study, cfg)
 
-    # 103 registered automatic measurements in the active calculation catalog.
-    def test_calculation_engine_contains_106_registered_measurements(self):
-        self.assertEqual(len(engine.MEASUREMENTS), 104)
+    # 111 registered automatic measurements in the active calculation catalog.
+    def test_calculation_engine_contains_111_registered_measurements(self):
+        self.assertEqual(len(engine.MEASUREMENTS), 111)
 
     def test_reference_catalog_count_and_fma_norm_are_consistent(self):
         import yornis_reference_help_v0154 as refs
@@ -82,7 +82,8 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertEqual(table_names, engine_names)
         lower_angle = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "L1 a A-Pg (°)")
         lower_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Ricketts" and m.name == "L1 a A-Pg (°)")
-        self.assertEqual((lower_engine.lo, lower_engine.hi), (18.0, 26.0))
+        self.assertIsNone(lower_engine.lo)
+        self.assertIsNone(lower_engine.hi)
         upper_distance = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "U1 a A-Pg")
         upper_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Ricketts" and m.name == "U1 a A-Pg")
         self.assertIsNone(upper_engine.lo)
@@ -92,6 +93,20 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIsNone(convexity_engine.lo)
         self.assertIsNone(convexity_engine.hi)
         self.assertIn("ajustar por edad", rp.reference_for(convexity))
+
+
+    def test_ricketts_has_complete_lateral_factors_and_age_adjusted_vert(self):
+        names = {m.name for m in engine.MEASUREMENTS if m.analysis == "Ricketts"}
+        required = {"Eje facial Ba-N / Pt-Gn", "Profundidad facial FH/N-Pg", "Plano mandibular FH/Go-Me", "Altura facial inferior ANS-Xi-Pm", "Arco mandibular DC-Xi-Pm", "Convexidad A a N-Pg", "Molar superior a PTV", "Ángulo interincisal", "Labio inferior a plano estético E"}
+        self.assertTrue(required.issubset(names))
+        values = {"facial_axis":90.0,"facial_depth":85.0,"mandibular_plane":26.0,"lower_facial_height":46.0,"mandibular_arc":22.6}
+        vert = engine.compute_ricketts_vert(values, 9)
+        self.assertAlmostEqual(vert["value"], 0.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["facial_depth"], 85.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["mandibular_plane"], 26.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["mandibular_arc"], 22.6, places=6)
+        with self.assertRaises(ValueError):
+            engine.compute_ricketts_vert(values, None)
 
     def test_steiner_sn_gogn_angle_uses_the_correct_two_lines_and_is_scale_invariant(self):
         import math
