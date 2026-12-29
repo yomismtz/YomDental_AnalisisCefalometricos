@@ -126,7 +126,6 @@ add('Ricketts','Plano palatino ANS-PNS/FH','acute',['ANS','PNS','Po','Or'],'0° 
 add('Ricketts','Molar superior a PTV','nperp',['U6d','Pt','Po','Or'],'Edad +3 mm; aumenta ≈1 mm/año hasta madurez',unit='mm',source='Ricketts 1981')
 add('Ricketts','Ángulo interincisal','obtuse',['U1i','U1a','L1i','L1a'],'122° a los 3 años; aumenta ≈2° cada 5 años; DE ≈5°',source='Ricketts 1981')
 add('Ricketts','Labio inferior a plano estético E','signed_line',['Li','Pr','PgS'],'0 mm a los 3 años; ≈−3 mm a los 15 años; disminuye 0.25 mm/año; DE ≈2 mm',unit='mm',source='Ricketts 1981')
-add('Ricketts','Curvatura mandibular DC-Xi-Pm (control)','angle3',['DC','Xi','Pm'],'Control geométrico del arco mandibular; no duplicar en VERT',source='Ricketts 1981')
 
 add('Björk–Jarabak','Ángulo silla N-S-Ar','angle3',['N','S','Ar'],'123° aprox.',source='Björk/Jarabak')
 add('Björk–Jarabak','Ángulo articular S-Ar-Go','angle3',['S','Ar','Go'],'143° aprox.',source='Björk/Jarabak')
