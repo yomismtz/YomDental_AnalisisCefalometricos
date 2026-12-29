@@ -116,7 +116,7 @@ add('Tweed','IMPA','directed',['L1i','L1a','Go','Me'],'90° ±5°',85,95,source=
 add('Ricketts','Eje facial Ba-N / Pt-Gn','directed',['Ba','N','Pt','Gn'],'90° ±3.5°',86.5,93.5,source='Ricketts 1960')
 add('Ricketts','Profundidad facial FH/N-Pg','directed',['Po','Or','N','Pg'],'dependiente de edad',source='Ricketts 1960')
 add('Ricketts','Profundidad maxilar FH/N-A','directed',['Po','Or','N','A'],'dependiente de edad',source='Ricketts 1960')
-add('Ricketts','Convexidad A a N-Pg','signed_line',['A','N','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
+add('Ricketts','Convexidad A a N-Pg','signed_line',['A','N','Pg'],'ajustar por edad; mm · signo anatómico',unit='mm',source='Ricketts 1960')
 add('Ricketts','U1 a A-Pg','signed_line',['U1i','A','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
 add('Ricketts','L1 a A-Pg','signed_line',['L1i','A','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
 add('Ricketts','Plano mandibular FH/Go-Me','acute',['Po','Or','Go','Me'],'26° a los 9 años; disminuye 1° cada 3 años; DE ≈4°',source='Ricketts 1981')
