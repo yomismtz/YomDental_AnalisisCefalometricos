@@ -46,7 +46,7 @@ TABLES = [
     {
         "id":"downs","title":"ANÁLISIS DE DOWNS","subtitle":"Normas históricas orientativas","first":"Ángulo o plano",
         "source":"Downs WB. Variations in facial relationships: their significance in treatment and prognosis. Am J Orthod. 1948;34(10):812-840. DOI 10.1016/0002-9416(48)90015-3.",
-        "note":"Muestra original: 20 sujetos blancos de 12–17 años con oclusiones excelentes. Rangos observados: convexidad −8.5° a +10°; plano A–B −9° a 0°. Son referencias históricas de esa muestra, no límites universales.",
+        "note":"Muestra original de Downs: 20 sujetos blancos de 12–17 años, con oclusiones clínicamente excelentes. Las medias y desviaciones estándar son referencias históricas de esa muestra y no límites diagnósticos universales. En las mediciones incisivas L1–plano oclusal y L1–plano mandibular se informa la desviación respecto a la perpendicular de 90°; el motor debe conservar ese convenio. La protrusión U1–A-Pg es una distancia firmada en mm: positiva cuando el borde incisal está anterior a A–Pg. Registrar calibración y orientación de la imagen.",
         "rows":[
             _row("Ángulo facial FH/N–Pg","87.8°","±3.6°","Sugiere retrusión mandibular o mentón más posterior; tendencia Clase II.","Relación anteroposterior facial equilibrada.","Sugiere prognatismo mandibular o mentón adelantado; tendencia Clase III."),
             _row("Ángulo de convexidad","0°","±5.1°","Perfil más cóncavo; tendencia esqueletal Clase III.","Convexidad cercana a la media de la muestra.","Perfil más convexo; tendencia esqueletal Clase II."),
@@ -54,9 +54,10 @@ TABLES = [
             _row("Plano mandibular Go–Gn/FH","21.9°","±3.2°","Patrón hipodivergente o braquifacial; crecimiento más horizontal.","Patrón vertical equilibrado.","Patrón hiperdivergente o dolicofacial; crecimiento más vertical."),
             _row("Eje Y S–Gn/FH","59.4°","±3.8°","Dirección de crecimiento más horizontal y hacia adelante.","Dirección de crecimiento equilibrada.","Dirección de crecimiento más vertical y hacia abajo-atrás."),
             _row("Plano oclusal/FH","9.3°","±3.8°","Plano oclusal más plano.","Inclinación del plano oclusal dentro de lo esperado.","Plano oclusal más inclinado; mayor componente vertical."),
-            _row("L1/plano oclusal","14.5°","±3.5°","Desviación menor que la media histórica; interpretar la orientación del incisivo y la construcción angular.","Desviación cercana a la media histórica de Downs.","Desviación mayor que la media histórica; interpretar la orientación del incisivo y la construcción angular."),
-            _row("L1/plano mandibular","91.4°","±3.8°","Ángulo inferior a la media de la muestra original.","Ángulo cercano a la media histórica de Downs.","Ángulo superior a la media de la muestra original."),
-            _row("U1 a A–Pg","Descriptiva","Sin norma adoptada","No clasificar como protrusión/retrusión con un umbral universal.","Registrar distancia firmada y signo anatómico.","No clasificar como protrusión/retrusión con un umbral universal."),
+            _row("Ángulo interincisal","135.4°","±5.8°","Ángulo menor: mayor proinclinación relativa de incisivos; integrar con el patrón dentario.","Relación interincisal cercana a la media histórica de Downs.","Ángulo mayor: mayor retroinclinación relativa; integrar con el patrón dentario."),
+            _row("L1/plano oclusal","14.5°","±3.5° (desviación de 90°)","Desviación menor que la media; incisivo inferior más próximo a perpendicular respecto al plano oclusal.","Desviación de referencia respecto a 90°; no confundir con el ángulo obtuso bruto.","Desviación mayor que la media; revisar inclinación del incisivo inferior."),
+            _row("L1/plano mandibular","1.4°","±3.8° (desviación de 90°)","Desviación negativa: incisivo inferior retroinclinado respecto a la perpendicular mandibular.","Desviación cercana a la media histórica de Downs.","Desviación positiva: incisivo inferior proinclinado respecto a la perpendicular mandibular."),
+            _row("U1 a A–Pg","2.7 mm","±1.8 mm","Borde incisal posterior a A–Pg (valor firmado negativo); valorar posición dentaria y perfil.","Distancia media histórica; positiva si U1 está anterior a A–Pg. Requiere calibración.","Borde incisal más anterior a A–Pg; valorar protrusión dentoalveolar."),
         ],
     },
     {
