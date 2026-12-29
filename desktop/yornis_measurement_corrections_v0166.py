@@ -44,10 +44,12 @@ def install() -> None:
                 hi=None,
             )
         elif analysis == "Downs" and name == "L1/plano oclusal":
-            # The engine's obtuse construction is 90° + the Downs deviation.
-            changes.update(ref="14.5° ±3.5° (desviación respecto a 90°)", lo=11.0, hi=18.0)
+            # Report the acute complement deviation from perpendicular, not the obtuse raw angle.
+            changes.update(ref="14.5° ±3.5° (desviación respecto a 90°; norma histórica)", lo=11.0, hi=18.0)
+        elif analysis == "Downs" and name == "L1/plano mandibular":
+            changes.update(ref="1.4° ±3.8° (desviación respecto a 90°; norma histórica)", lo=-2.4, hi=5.2)
         elif analysis == "Downs" and name == "U1 a A-Pg":
-            changes.update(ref="Descriptiva; sin límite universal adoptado", lo=None, hi=None)
+            changes.update(ref="2.7 ±1.8 mm; positivo cuando el borde incisal está anterior a la línea A–Pg", lo=0.9, hi=4.5)
         elif analysis == "Steiner" and name == "Pog a NB":
             changes.update(ref="2 mm aprox.; media histórica sin banda validada", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "Convexidad A a N-Pg":
@@ -136,7 +138,8 @@ def install() -> None:
                 raise ValueError("Esta medición lineal requiere una calibración mm/píxel válida.") from exc
             if not math.isfinite(scale) or scale <= 0:
                 raise ValueError("Esta medición lineal requiere una calibración mm/píxel válida.")
-        if measurement.analysis == "Downs" and measurement.name == "L1/plano oclusal":
+        if measurement.analysis == "Downs" and measurement.name in {"L1/plano oclusal", "L1/plano mandibular"}:
+            # Downs expresses both incisor inclinations as deviations from 90°.
             return original_compute(measurement, points, mm_per_px, face_direction) - 90.0
         if measurement.kind == "signed_ab_plane":
             is_right = str(face_direction).strip().casefold() in {"right", "r", "derecha"}
