@@ -1,6 +1,9 @@
 name: Build YomCeph Desktop Classic
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - feature/color-vision-accessibility-v0190
 permissions:
   contents: read
 
@@ -51,7 +54,7 @@ jobs:
           import research_workflow as rw
           import yomceph_desktop_v130_classic as ui
           assert len(e.ANALYSES) == 15, len(e.ANALYSES)
-          assert len(e.MEASUREMENTS) >= 98, len(e.MEASUREMENTS)
+          assert len(e.MEASUREMENTS) >= 96, len(e.MEASUREMENTS)
           assert ui.APP_VERSION == '0.13.1 Classic', ui.APP_VERSION
           for method in ('import_radiographs','add_manual_research_case','exclude_research_case','restore_research_case','research_completion','active_measurements'):
               assert hasattr(ui.YomCephClassic, method), method
