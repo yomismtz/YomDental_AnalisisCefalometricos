@@ -241,8 +241,14 @@ class AuditHardeningTests(unittest.TestCase):
         se = next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SE")
         self.assertEqual(sl.points, ("Pg", "S", "N"))
         self.assertEqual(se.points, ("CI", "S", "N"))
-        self.assertIn("proyección perpendicular", rp.reference_for(sl))
-        self.assertIn("punto CI", rp.reference_for(se))
+        sl_row = next(row for row in steiner["rows"] if row[0] == "SL")
+        se_row = next(row for row in steiner["rows"] if row[0] == "SE")
+        # The protocol reference string carries the numeric band; the geometric
+        # construction is documented in the table's normal/clinical-description column.
+        self.assertIn("proyección perpendicular", sl_row[4])
+        self.assertIn("punto CI", se_row[4])
+        self.assertIn("51 mm", rp.reference_for(sl))
+        self.assertIn("22 mm", rp.reference_for(se))
         self.assertNotIn("Pog a NB", table_names)
         self.assertNotIn("U1–NA (mm)", table_names)
         self.assertNotIn("L1–NB (mm)", table_names)
