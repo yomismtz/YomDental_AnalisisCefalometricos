@@ -108,6 +108,17 @@ class AuditHardeningTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             engine.compute_ricketts_vert(values, None)
 
+    def test_ricketts_reference_lookup_changes_with_age(self):
+        facial_depth = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Profundidad facial FH/N-Pg")
+        self.assertIn("85.0°", rp.reference_for(facial_depth, age=9))
+        self.assertIn("88.0°", rp.reference_for(facial_depth, age=18))
+        mandibular_plane = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Plano mandibular FH/Go-Me")
+        self.assertIn("26.0°", rp.reference_for(mandibular_plane, age=9))
+        convexity = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Convexidad A a N-Pg")
+        self.assertIn("3.1 mm", rp.reference_for(convexity, age=9))
+        with self.assertRaises(ValueError):
+            rp.reference_for(facial_depth, age=2)
+
     def test_steiner_sn_gogn_angle_uses_the_correct_two_lines_and_is_scale_invariant(self):
         import math
 
