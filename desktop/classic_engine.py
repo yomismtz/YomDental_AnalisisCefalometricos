@@ -106,7 +106,8 @@ add('Downs','Eje Y S–Gn/FH','acute',['S','Gn','Po','Or'],'59.4° ±3.8°',55.6
 add('Downs','Plano oclusal/FH','acute',['OcP','OcA','Po','Or'],'9.3° ±3.8°',5.5,13.1,source='Downs 1948')
 add('Downs','L1/plano oclusal','obtuse',['L1i','L1a','OcP','OcA'],'104.5° ±3.5°',101,108,source='Downs equivalent geometry')
 add('Downs','L1/plano mandibular','directed',['L1i','L1a','Go','Me'],'91.4° ±3.8°',87.6,95.2,source='Downs 1948')
-add('Downs','U1 a A–Pg','signed_line',['U1i','A','Pg'],'lineal; interpretar con referencia adoptada',unit='mm',source='Downs 1948')
+add('Downs','Ángulo interincisal','obtuse',['U1i','U1a','L1i','L1a'],'135.4° ±5.8°',129.6,141.2,source='Downs 1948')
+add('Downs','U1 a A–Pg','signed_line',['U1i','A','Pg'],'2.7 ±1.8 mm; positivo anterior a A–Pg',0.9,4.5,'mm','Downs 1948')
 
 add('Tweed','FMA','acute',['Po','Or','Go','Me'],'25° ±4°',21,29,source='Tweed 1969')
 add('Tweed','FMIA','acute',['Po','Or','L1i','L1a'],'65° ±5°',60,70,source='Tweed 1969')
