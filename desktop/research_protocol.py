@@ -161,7 +161,16 @@ REFERENCE_OVERRIDES: dict[str, dict[str, str]] = {
 
 
 def reference_for(variable: Variable, sex: str = "", age: float | None = None, population: str = "") -> str:
-    if variable.analysis == "Ricketts" and age is not None:
+    analysis_key = " ".join(str(variable.analysis or "").casefold().split())
+    name_key = " ".join(str(variable.name or "").replace("–", "-").replace("—", "-").casefold().split())
+    ricketts_names = (
+        "profundidad facial fh/n-pg", "plano mandibular fh/go-me",
+        "arco mandibular dc-xi-pm", "convexidad a a n-pg",
+        "molar superior a ptv", "ángulo interincisal",
+        "labio inferior a plano estético e",
+    )
+    is_ricketts_reference = "ricketts" in analysis_key or name_key in ricketts_names
+    if is_ricketts_reference and age is not None:
         try:
             years = float(age)
         except (TypeError, ValueError, OverflowError) as exc:
@@ -169,27 +178,27 @@ def reference_for(variable: Variable, sex: str = "", age: float | None = None, p
         if not math.isfinite(years) or years < 3 or years > 24:
             raise ValueError("Las referencias etarias de Ricketts requieren una edad entre 3 y 24 años.")
         growth_age = min(years, 18.0)
-        if variable.name == "Profundidad facial FH/N-Pg":
+        if name_key == "profundidad facial fh/n-pg":
             norm = 83.0 + (growth_age - 3.0) / 3.0
             if years > 18 and str(sex).casefold() in {"male", "masculino", "hombre"}:
                 norm = min(90.0, 88.0 + (years - 18.0) / 3.0)
             return f"{norm:.1f}° ±3° para {years:g} años · norma etaria de Ricketts; usar Porion verdadero"
-        if variable.name == "Plano mandibular FH/Go-Me":
+        if name_key == "plano mandibular fh/go-me":
             norm = 28.0 - (growth_age - 3.0) / 3.0
             if years > 18 and sex.casefold() in {"male", "masculino", "hombre"}:
                 norm = max(21.0, 23.0 - (years - 18.0) / 3.0)
             return f"{norm:.1f}° ±4° para {years:g} años · norma etaria de Ricketts"
-        if variable.name == "Arco mandibular DC-Xi-Pm":
+        if name_key == "arco mandibular dc-xi-pm":
             norm = min(28.0, 19.0 + (growth_age - 3.0) * 0.6)
             return f"{norm:.1f}°; incremento ≈0.6°/año durante crecimiento · DE ≈4.7° a los 8 años"
-        if variable.name == "Convexidad A a N-Pg":
+        if name_key == "convexidad a a n-pg":
             norm = 4.5 - 0.7 * ((growth_age - 3.0) / 3.0)
             return f"{norm:.1f} mm para {years:g} años · interpolación de norma etaria; no usar como límite diagnóstico"
-        if variable.name == "Molar superior a PTV":
+        if name_key == "molar superior a ptv":
             return f"{min(years, 18.0) + 3.0:.1f} mm · edad +3 mm, cambio ≈1 mm/año hasta madurez"
-        if variable.name == "Ángulo interincisal":
+        if name_key == "ángulo interincisal":
             return f"{122.0 + 0.4 * (growth_age - 3.0):.1f}° · referencia etaria aproximada; DE ≈5°"
-        if variable.name == "Labio inferior a plano estético E":
+        if name_key == "labio inferior a plano estético e":
             return f"{-0.25 * (growth_age - 3.0):.1f} mm · referencia etaria aproximada; DE ≈2 mm"
     # Keep these clinical caveats local to the lookup as well as in the
     # override catalogue, so a compatibility layer cannot silently fall back
