@@ -31,29 +31,31 @@ def install() -> None:
         elif analysis == "Tweed" and name == "FMIA":
             changes.update(
                 ref=(
-                    "Objetivo condicional: ≈68° si FMA 21°–29°; "
-                    "≈65° si FMA ≥30°; si FMA ≤20°, valorar IMPA y no aplicar FMIA fijo."
+                    "Objetivo condicional de Tweed: FMIA ≈68° si FMA está en el intervalo clásico 20°–30° (operativamente 21°–29°); "
+                    "FMIA ≈65° si FMA ≥30°; si FMA ≤20°, no imponer FMIA fijo y valorar IMPA."
                 ),
                 lo=None,
                 hi=None,
             )
         elif analysis == "Tweed" and name == "IMPA":
             changes.update(
-                ref="90° ±5° histórico; con FMA ≤20°, el límite superior publicado para IMPA varía según fuente/edición (≈92°–94°); no aplicar un corte automático.",
+                ref="Media histórica ≈90° (rango 85°–95°); con FMA ≤20° Tweed recomendó no exceder 94° en sus publicaciones/interview; algunos textos posteriores adoptan 92°. Registrar la fuente/edición y no automatizar el corte.",
                 lo=None,
                 hi=None,
             )
         elif analysis == "Downs" and name == "L1/plano oclusal":
-            # The engine's obtuse construction is 90° + the Downs deviation.
-            changes.update(ref="14.5° ±3.5° (desviación respecto a 90°)", lo=11.0, hi=18.0)
+            # Report the acute complement deviation from perpendicular, not the obtuse raw angle.
+            changes.update(ref="14.5° ±3.5° (desviación respecto a 90°; norma histórica)", lo=11.0, hi=18.0)
+        elif analysis == "Downs" and name == "L1/plano mandibular":
+            changes.update(ref="1.4° ±3.8° (desviación respecto a 90°; norma histórica)", lo=-2.4, hi=5.2)
         elif analysis == "Downs" and name == "U1 a A-Pg":
-            changes.update(ref="Descriptiva; sin límite universal adoptado", lo=None, hi=None)
+            changes.update(ref="2.7 ±1.8 mm; positivo cuando el borde incisal está anterior a la línea A–Pg", lo=0.9, hi=4.5)
         elif analysis == "Steiner" and name == "Pog a NB":
             changes.update(ref="2 mm aprox.; media histórica sin banda validada", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "Convexidad A a N-Pg":
-            changes.update(ref="≈2 mm a los 9 años; ajustar por edad según Ricketts, sin corte automático", lo=None, hi=None)
+            changes.update(ref="≈3.1 mm a los 9 años (interpolación de la cue sheet: 4.5 mm a los 3 años y 1.0 mm a los 18); ajustar por edad, sin corte automático", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "L1 a A-Pg":
-            changes.update(ref="1 mm; desviación clínica ±2 mm (no DE); referencia dependiente de edad y población, sin límite fijo", lo=None, hi=None)
+            changes.update(ref="+1 mm anterior a A-Pg; media descriptiva de la cue sheet, sin banda universal", lo=None, hi=None)
         elif analysis == "Ricketts" and name == "U1 a A-Pg":
             changes.update(ref="Descriptiva; sin norma universal adoptada", lo=None, hi=None)
         updated.append(replace(measurement, **changes) if changes else measurement)
@@ -111,9 +113,9 @@ def install() -> None:
                 "L1 a A-Pg (°)",
                 "acute",
                 ("L1i", "L1a", "A", "Pg"),
-                "22° ±4° (banda clínica posterior; no DE original)",
-                18.0,
-                26.0,
+                "Descriptiva; no forma parte de los 5 factores VERT ni tiene norma universal fijada aquí",
+                None,
+                None,
                 "°",
                 "Ricketts 1960",
             )
@@ -136,7 +138,8 @@ def install() -> None:
                 raise ValueError("Esta medición lineal requiere una calibración mm/píxel válida.") from exc
             if not math.isfinite(scale) or scale <= 0:
                 raise ValueError("Esta medición lineal requiere una calibración mm/píxel válida.")
-        if measurement.analysis == "Downs" and measurement.name == "L1/plano oclusal":
+        if measurement.analysis == "Downs" and measurement.name in {"L1/plano oclusal", "L1/plano mandibular"}:
+            # Downs expresses both incisor inclinations as deviations from 90°.
             return original_compute(measurement, points, mm_per_px, face_direction) - 90.0
         if measurement.kind == "signed_ab_plane":
             is_right = str(face_direction).strip().casefold() in {"right", "r", "derecha"}

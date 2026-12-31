@@ -56,9 +56,9 @@ class AuditHardeningTests(unittest.TestCase):
         cfg = {"selected_variables": list(keys), "population": "cohorte de prueba"}
         return self.db.save_protocol(self.study, cfg)
 
-    # 103 core clinical measurements plus three separately registered cervical/support entries.
-    def test_calculation_engine_contains_106_registered_measurements(self):
-        self.assertEqual(len(engine.MEASUREMENTS), 106)
+    # 111 registered automatic measurements in the active calculation catalog.
+    def test_calculation_engine_contains_111_registered_measurements(self):
+        self.assertEqual(len(engine.MEASUREMENTS), 111)
 
     def test_reference_catalog_count_and_fma_norm_are_consistent(self):
         import yornis_reference_help_v0154 as refs
@@ -72,7 +72,7 @@ class AuditHardeningTests(unittest.TestCase):
         fmia_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Tweed" and m.name == "FMIA")
         self.assertIsNone(fmia_engine.lo)
         self.assertIsNone(fmia_engine.hi)
-        self.assertIn("FMA 21°–29°", rp.reference_for(fmia))
+        self.assertIn("21°–29°", rp.reference_for(fmia))
 
     def test_ricketts_reference_table_matches_calculation_catalog(self):
         import yornis_reference_help_v0154 as refs
@@ -82,7 +82,8 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertEqual(table_names, engine_names)
         lower_angle = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "L1 a A-Pg (°)")
         lower_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Ricketts" and m.name == "L1 a A-Pg (°)")
-        self.assertEqual((lower_engine.lo, lower_engine.hi), (18.0, 26.0))
+        self.assertIsNone(lower_engine.lo)
+        self.assertIsNone(lower_engine.hi)
         upper_distance = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "U1 a A-Pg")
         upper_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Ricketts" and m.name == "U1 a A-Pg")
         self.assertIsNone(upper_engine.lo)
@@ -92,6 +93,31 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIsNone(convexity_engine.lo)
         self.assertIsNone(convexity_engine.hi)
         self.assertIn("ajustar por edad", rp.reference_for(convexity))
+
+
+    def test_ricketts_has_complete_lateral_factors_and_age_adjusted_vert(self):
+        names = {m.name for m in engine.MEASUREMENTS if m.analysis == "Ricketts"}
+        required = {"Eje facial Ba-N / Pt-Gn", "Profundidad facial FH/N-Pg", "Plano mandibular FH/Go-Me", "Altura facial inferior ANS-Xi-Pm", "Arco mandibular DC-Xi-Pm", "Convexidad A a N-Pg", "Molar superior a PTV", "Ángulo interincisal", "Labio inferior a plano estético E"}
+        self.assertTrue(required.issubset(names))
+        values = {"facial_axis":90.0,"facial_depth":85.0,"mandibular_plane":26.0,"lower_facial_height":46.0,"mandibular_arc":22.6}
+        vert = engine.compute_ricketts_vert(values, 9)
+        self.assertAlmostEqual(vert["value"], 0.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["facial_depth"], 85.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["mandibular_plane"], 26.0, places=6)
+        self.assertAlmostEqual(vert["norms"]["mandibular_arc"], 22.6, places=6)
+        with self.assertRaises(ValueError):
+            engine.compute_ricketts_vert(values, None)
+
+    def test_ricketts_reference_lookup_changes_with_age(self):
+        facial_depth = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Profundidad facial FH/N-Pg")
+        self.assertIn("85.0°", rp.reference_for(facial_depth, age=9))
+        self.assertIn("88.0°", rp.reference_for(facial_depth, age=18))
+        mandibular_plane = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Plano mandibular FH/Go-Me")
+        self.assertIn("26.0°", rp.reference_for(mandibular_plane, age=9))
+        convexity = next(v for v in rp.analysis_catalog()["Ricketts"] if v.name == "Convexidad A a N-Pg")
+        self.assertIn("3.1 mm", rp.reference_for(convexity, age=9))
+        with self.assertRaises(ValueError):
+            rp.reference_for(facial_depth, age=2)
 
     def test_steiner_sn_gogn_angle_uses_the_correct_two_lines_and_is_scale_invariant(self):
         import math
@@ -151,17 +177,49 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertEqual((fma.lo, fma.hi), (21, 29))
         self.assertIsNone(fmia.lo)
         self.assertIsNone(fmia.hi)
-        self.assertIn("FMA 21°–29°", fmia.ref)
+        self.assertIn("21°–29°", fmia.ref)
         impa = measurement("Tweed", "IMPA")
         self.assertIsNone(impa.lo)
         self.assertIsNone(impa.hi)
         self.assertIn("FMA ≤20°", impa.ref)
-        self.assertIn("92°–94°", impa.ref)
+        self.assertIn("92°", impa.ref)
+        self.assertIn("94°", impa.ref)
+
+        # Tweed diagnostic triangle: FMA + FMIA + IMPA = 180°.
+        import math
+        fh = {"Po": (0.0, 0.0), "Or": (1.0, 0.0)}
+        mand = {"Go": (0.0, 0.0), "Me": (math.cos(math.radians(25.0)), math.sin(math.radians(25.0)))}
+        inc = {"L1i": (0.0, 0.0), "L1a": (math.cos(math.radians(-65.0)), math.sin(math.radians(-65.0)))}
+        triangle_points = {**fh, **mand, **inc}
+        fma_value = ce.compute(fma, triangle_points, None)
+        fmia_value = ce.compute(fmia, triangle_points, None)
+        impa_value = ce.compute(impa, triangle_points, None)
+        self.assertAlmostEqual(fma_value, 25.0, places=5)
+        self.assertAlmostEqual(fmia_value, 65.0, places=5)
+        self.assertAlmostEqual(impa_value, 90.0, places=5)
+        self.assertAlmostEqual(fma_value + fmia_value + impa_value, 180.0, places=5)
 
         l1_occl = measurement("Downs", "L1/plano oclusal")
         angle = math.radians(75.5)
         points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "OcP": (0.0, 0.0), "OcA": (math.cos(angle), math.sin(angle))}
         self.assertAlmostEqual(ce.compute(l1_occl, points, None), 14.5, places=5)
+        self.assertIn("desviación respecto a 90°", l1_occl.ref)
+
+        l1_mp = measurement("Downs", "L1/plano mandibular")
+        mp_points = {"L1i": (0.0, 0.0), "L1a": (1.0, 0.0), "Go": (0.0, 0.0), "Me": (math.cos(math.radians(91.4)), math.sin(math.radians(91.4)))}
+        self.assertAlmostEqual(ce.compute(l1_mp, mp_points, None), 1.4, places=5)
+        self.assertEqual((l1_mp.lo, l1_mp.hi), (-2.4, 5.2))
+
+        interincisal = measurement("Downs", "Ángulo interincisal")
+        inter_points = {"U1i": (0.0, 0.0), "U1a": (1.0, 0.0), "L1i": (0.0, 0.0), "L1a": (math.cos(math.radians(135.4)), math.sin(math.radians(135.4)))}
+        self.assertAlmostEqual(ce.compute(interincisal, inter_points, None), 135.4, places=5)
+
+        u1_apg = measurement("Downs", "U1 a A–Pg")
+        self.assertEqual(u1_apg.unit, "mm")
+        self.assertEqual((u1_apg.lo, u1_apg.hi), (0.9, 4.5))
+        self.assertAlmostEqual(ce.compute(u1_apg, {"U1i": (2.7, 5.0), "A": (0.0, 0.0), "Pg": (0.0, 10.0)}, 1.0), 2.7, places=5)
+        with self.assertRaises(ValueError):
+            ce.compute(u1_apg, {"U1i": (2.7, 5.0), "A": (0.0, 0.0), "Pg": (0.0, 10.0)}, None)
 
         convexity = measurement("Downs", "Ángulo de convexidad")
         anterior = {"N": (0.0, 0.0), "A": (1.0, 5.0), "Pg": (0.0, 10.0)}
@@ -205,6 +263,10 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIn("L1/plano oclusal", downs_rows)
         self.assertIn("L1/plano mandibular", downs_rows)
         self.assertIn("U1 a A–Pg", downs_rows)
+        self.assertIn("Ángulo interincisal", downs_rows)
+        self.assertEqual(downs_rows["Ángulo interincisal"][1:3], ("135.4°", "±5.8°"))
+        self.assertEqual(downs_rows["L1/plano mandibular"][1:3], ("1.4°", "±3.8° (desviación de 90°)"))
+        self.assertEqual(downs_rows["U1 a A–Pg"][1:3], ("2.7 mm", "±1.8 mm"))
         engine_downs = {m.name for m in engine.MEASUREMENTS if m.analysis == "Downs"}
         self.assertEqual(set(downs_rows), engine_downs)
 
@@ -215,6 +277,20 @@ class AuditHardeningTests(unittest.TestCase):
         self.assertIn("8% de magnificación", mcnamara["note"])
         self.assertIn("♀ 11.3 mm / ♂ 13.5 mm", rows["Faringe inferior"][1])
 
+    def test_steiner_sl_and_se_are_perpendicular_sn_distances_and_require_calibration(self):
+        sl = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "SL")
+        se = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "SE")
+        # SN is vertical; Pg/CI project horizontally onto SN. S-to-projection is 50/22 px.
+        points = {"S": (0.0, 0.0), "N": (0.0, 100.0), "Pg": (30.0, 50.0), "CI": (-13.0, 40.0)}
+        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 100.0, places=5)
+        self.assertAlmostEqual(engine.compute(se, points, 2.0), 80.0, places=5)
+        # For SL/SE the intended distance is along SN from S to the projected point,
+        # not the perpendicular offset from Pg/CI to SN.
+        points["Pg"] = (30.0, 25.0)
+        points["CI"] = (-13.0, 11.0)
+        self.assertAlmostEqual(engine.compute(sl, points, 2.0), 50.0, places=5)
+        self.assertAlmostEqual(engine.compute(se, points, 2.0), 22.0, places=5)
+
     def test_steiner_bands_are_not_mislabeled_as_original_standard_deviations(self):
         import yornis_reference_help_v0154 as refs
         from pathlib import Path
@@ -223,10 +299,28 @@ class AuditHardeningTests(unittest.TestCase):
         table_names = {row[0] for row in steiner["rows"]}
         engine_names = {v.name for v in rp.analysis_catalog()["Steiner"]}
         self.assertEqual(table_names, engine_names)
-        pog_nb_engine = next(m for m in engine.MEASUREMENTS if m.analysis == "Steiner" and m.name == "Pog a NB")
-        self.assertIsNone(pog_nb_engine.lo)
-        self.assertIsNone(pog_nb_engine.hi)
-        self.assertIn("2 mm", rp.reference_for(next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "Pog a NB")))
+        sl = next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SL")
+        se = next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SE")
+        self.assertEqual(sl.points, ("Pg", "S", "N"))
+        self.assertEqual(se.points, ("CI", "S", "N"))
+        sl_row = next(row for row in steiner["rows"] if row[0] == "SL")
+        se_row = next(row for row in steiner["rows"] if row[0] == "SE")
+        # The protocol reference string carries the numeric band; the geometric
+        # construction is documented in the table's normal/clinical-description column.
+        self.assertIn("proyección perpendicular", sl_row[4])
+        self.assertIn("punto CI", se_row[4])
+        self.assertIn("51", rp.reference_for(sl))
+        self.assertIn("4 mm", rp.reference_for(sl))
+        self.assertIn("22", rp.reference_for(se))
+        self.assertIn("3 mm", rp.reference_for(se))
+        self.assertNotIn("Pog a NB", table_names)
+        self.assertNotIn("U1–NA (mm)", table_names)
+        self.assertNotIn("L1–NB (mm)", table_names)
+        self.assertIn("SL", table_names)
+        self.assertIn("SE", table_names)
+        self.assertIn("banda posterior, no DE original", rp.reference_for(
+            next(v for v in rp.analysis_catalog()["Steiner"] if v.name == "SNA")
+        ))
         ui_source = (Path(__file__).resolve().parents[1] / "yornis_reference_help_v0156.py").read_text(encoding="utf-8")
         self.assertIn('"Referencia", "DE / rango"', ui_source)
         self.assertIn("banda posterior, no DE original", rp.reference_for(

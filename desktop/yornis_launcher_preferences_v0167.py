@@ -171,119 +171,169 @@ def _install_horizontal_scroll(launcher) -> None:
         pass
 
 
-def _decorate(launcher) -> None:
-    if not hasattr(launcher, "main") or not hasattr(launcher, "ind_btn"):
-        return
-    # The individual/research choices are deliberately deferred until Iniciar.
+_BIRD_ICON_FILES = {
+    "Agaporni": "Agapornis colorido en rama (1).png",
+    "Tucán": "Tucán colorido de estilo mascotín.png",
+    "Pavorreal": "Pavo caricaturesco con cola vibrante.png",
+    "Ninfa": "Cacatúa Ninfa Adorable en Perfil.png",
+    "Faisán": "Faisán colorido de estilo caricaturesco.png",
+    "Quetzal": "Quetzal Adorable de Plumas Esmeralda.png",
+    "Guacamaya Roja": "Guacamaya roja colorida en vuelo (1).png",
+    "Guacamaya Azul": "Guacamayo azul y amarillo caricaturesco.png",
+    "Búho": "Búho real sobre rama con hojas.png",
+    "Colibrí": "Colibrí.png",
+    "Flamenco": "Flamenco rosa de estilo adhesivo.png",
+    "Colorín siete colores": "Colorín Siete Colores en Rama.png",
+    "Tángara del paraíso": "Tángara del paraíso sobre una rama.png",
+    "Avestruz": "Avestruz.png",
+    "Buitre": "Buitre.png",
+    "Cardenal": "Cardenal rojo sobre rama verde.png",
+    "Cisne": "Cisne blanco.png",
+    "Cóndor andino": "Cóndor Andino.png",
+    "Cuervo": "Cuervo caricaturesco en rama.png",
+    "Gallo": "Gallo caricaturesco multicolor con cola majestuosa.png",
+    "Loro cabeza amarilla": "Loro cabeza amarilla.png",
+    "Pájaro carpintero": "Pájaro Carpintero en el Tronco.png",
+    "Paloma": "Paloma lavanda sobre rama verde.png",
+    "Pato": "Pato ánade.png",
+    "Pelícano": "Pelícano.png",
+}
+
+
+def _bird_icon_file(theme_name: str):
+    from pathlib import Path
+    import sys
+    filename = _BIRD_ICON_FILES.get(theme_name)
+    if not filename:
+        return None
+    roots = []
+    if getattr(sys, "frozen", False) or hasattr(sys, "_MEIPASS"):
+        root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        roots.extend((root / "assets" / "bird-palettes" / "icons",
+                      root / "assets" / "icons", root / "assets"))
+    else:
+        desktop = Path(__file__).resolve().parent
+        roots.extend((desktop.parent / "assets" / "bird-palettes" / "icons",
+                      desktop / "assets"))
+    for folder in roots:
+        candidate = folder / filename
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _expand_workspace_chooser(launcher, mode_box) -> None:
+    """Give the post-start workspace chooser the full launcher viewport."""
     try:
-        mode_box = launcher.ind_btn.master.master
-        launcher._yornis_mode_box_v0167 = mode_box
-        if not getattr(launcher, "_yornis_started_v0167", False):
-            mode_box.pack_forget()
+        launcher.update_idletasks()
+        screen_w = int(launcher.winfo_screenwidth())
+        screen_h = int(launcher.winfo_screenheight())
+        width = max(1100, min(screen_w - 48, 1720))
+        height = max(760, min(screen_h - 72, 1040))
+        launcher.geometry(f"{width}x{height}+24+24")
+        launcher.minsize(min(980, screen_w - 24), min(700, screen_h - 48))
+        # On Windows, zooming maximizes the available space without opening
+        # another window; fall back to the calculated large geometry elsewhere.
+        try:
+            launcher.state("zoomed")
+        except Exception:
+            pass
     except Exception:
-        return
+        pass
 
     try:
-        palette_host = launcher.palette_cards[0].master if launcher.palette_cards else None
-        old = getattr(launcher, "_yornis_initial_panel_v0167", None)
-        if old is not None and old.winfo_exists():
-            old.destroy()
-        panel = ttk.Frame(launcher.main, style="Elevated.TFrame", padding=(16, 12))
-        if palette_host is not None:
-            panel.pack(fill="x", pady=(8, 12), before=palette_host)
-        else:
-            panel.pack(fill="x", pady=10)
-
-        title = ttk.Label(panel, text="INICIAL", style="CardTitle.TLabel", anchor="center", justify="center")
-        title.pack(fill="x", pady=(0, 8))
-        controls = ttk.Frame(panel, style="Panel.TFrame")
-        controls.pack(fill="x")
-        pref = _prefs()
-
-        ttk.Label(controls, text="Tipo de letra", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        family = ttk.Combobox(
-            controls, state="readonly", width=17,
-            values=FONT_FAMILIES,
-        )
-        family.set(pref["font_family"] if pref["font_family"] in FONT_FAMILIES else "Segoe UI")
-        family.pack(side="left", padx=(0, 14))
-
-        ttk.Label(controls, text="Tamaño", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        size = ttk.Combobox(
-            controls, state="readonly", width=5,
-            values=tuple(str(n) for n in FONT_SIZES),
-        )
-        size.set(str(pref["font_size"]))
-        size.pack(side="left")
-
-        bold_var = tk.BooleanVar(master=launcher, value=pref["font_bold"])
-        italic_var = tk.BooleanVar(master=launcher, value=pref["font_italic"])
-
-        def apply_preferences(_event=None):
-            chosen_family = family.get() or "Segoe UI"
+        # Palette bird becomes the visual signature of the workspace chooser.
+        try:
+            old_bird = getattr(launcher, "_yornis_workspace_bird_v0190", None)
+            if old_bird is not None and old_bird.winfo_exists():
+                old_bird.destroy()
+            bird_path = _bird_icon_file(yornis_theme.current_theme_name())
+            if bird_path is not None:
+                bird_image = tk.PhotoImage(file=str(bird_path))
+                max_side = 180
+                factor = max(1, (max(bird_image.width(), bird_image.height()) + max_side - 1) // max_side)
+                if factor > 1:
+                    bird_image = bird_image.subsample(factor, factor)
+                bird_holder = ttk.Frame(mode_box, style="Panel.TFrame")
+                bird_holder.pack(side="top", fill="x", padx=10, pady=(4, 12), before=mode_box.winfo_children()[0] if mode_box.winfo_children() else None)
+                bird_label = ttk.Label(bird_holder, image=bird_image, style="Panel.TLabel")
+                bird_label.pack(anchor="center")
+                bird_caption = ttk.Label(
+                    bird_holder,
+                    text=f"Tu espacio de trabajo · {yornis_theme.current_theme_name()}",
+                    style="Muted.TLabel", anchor="center",
+                )
+                bird_caption.pack(anchor="center", pady=(2, 0))
+                launcher._yornis_workspace_bird_v0190 = bird_holder
+                launcher._yornis_workspace_bird_image_v0190 = bird_image
+        except Exception:
+            pass
+        mode_box.pack(fill="both", expand=True, padx=24, pady=(24, 12))
+        mode_box.lift()
+        for child in mode_box.winfo_children():
             try:
-                chosen_size = int(size.get())
-            except Exception:
-                chosen_size = 10
-            bold = bool(bold_var.get())
-            italic = bool(italic_var.get())
-            for key, value in (("font_family", chosen_family), ("font_size", chosen_size),
-                               ("font_bold", bold), ("font_italic", italic)):
-                _save_pref(key, value)
-            _apply_typography(launcher, chosen_family, chosen_size, bold, italic)
-            _install_horizontal_scroll(launcher)
-
-        family.bind("<<ComboboxSelected>>", apply_preferences)
-        size.bind("<<ComboboxSelected>>", apply_preferences)
-        ttk.Checkbutton(controls, text="Negritas", variable=bold_var, command=apply_preferences).pack(side="left", padx=(14, 4))
-        ttk.Checkbutton(controls, text="Cursivas", variable=italic_var, command=apply_preferences).pack(side="left", padx=4)
-
-        launcher._yornis_initial_panel_v0167 = panel
-        launcher._yornis_font_family_v0167 = family
-        launcher._yornis_font_size_v0167 = size
-        launcher.question.configure(text="INICIAL", anchor="center", justify="center")
-        launcher.question_sub.configure(
-            text="Configura la paleta, la tipografía y el tamaño de letra antes de iniciar.",
-            anchor="center", justify="center",
-        )
-
-        def start():
-            import yornis_bird_signature_v01592 as bird_audio
-            bird_audio.play_bird_signature(yornis_theme.current_theme_name(), launcher)
-            launcher._yornis_started_v0167 = True
-            try:
-                mode_box.pack_forget()
+                manager = child.winfo_manager()
+                if manager == "pack":
+                    info = child.pack_info()
+                    info.pop("in", None)
+                    info.pop("before", None)
+                    info.pop("after", None)
+                    info["fill"] = "both"
+                    info["expand"] = True
+                    info["padx"] = max(14, int(info.get("padx", 0) or 0))
+                    info["pady"] = max(14, int(info.get("pady", 0) or 0))
+                    child.pack_configure(**info)
+                elif manager == "grid":
+                    child.grid_configure(sticky="nsew", padx=14, pady=14)
             except Exception:
                 pass
-            chooser = tk.Toplevel(launcher)
-            chooser.title("YOM DENTAL · Selección de espacio de trabajo")
-            chooser.transient(launcher)
-            chooser.geometry("760x430")
-            chooser.minsize(620, 360)
-            shell = ttk.Frame(chooser, style="Elevated.TFrame", padding=26)
-            shell.pack(fill="both", expand=True, padx=20, pady=20)
-            ttk.Label(shell, text="¿Cómo deseas trabajar?", style="CardTitle.TLabel", anchor="center").pack(fill="x", pady=(12, 6))
-            ttk.Label(shell, text="Selecciona el espacio de trabajo para continuar.", style="Muted.TLabel", anchor="center").pack(fill="x", pady=(0, 22))
-            cards = ttk.Frame(shell, style="Panel.TFrame")
-            cards.pack(fill="both", expand=True)
-            def choose(mode):
-                launcher.finish(mode)
-            ttk.Button(cards, text="CASO INDIVIDUAL\nTrazado y análisis cefalométrico", style="Primary.TButton", command=lambda: choose("individual")).pack(side="left", fill="both", expand=True, padx=(0, 8), ipady=28)
-            ttk.Button(cards, text="INVESTIGACIÓN\nProtocolo, base de datos y hasta 1000 casos", style="Primary.TButton", command=lambda: choose("research")).pack(side="left", fill="both", expand=True, padx=(8, 0), ipady=28)
-            chooser.protocol("WM_DELETE_WINDOW", chooser.destroy)
-            chooser.update_idletasks()
-            chooser.geometry(f"+{(chooser.winfo_screenwidth()-chooser.winfo_width())//2}+{(chooser.winfo_screenheight()-chooser.winfo_height())//2}")
+        try:
+            for col in range(max(1, mode_box.grid_size()[0])):
+                mode_box.grid_columnconfigure(col, weight=1, uniform="workspace")
+            for row in range(max(1, mode_box.grid_size()[1])):
+                mode_box.grid_rowconfigure(row, weight=1)
+        except Exception:
+            pass
+        # Enlarge headings and explanatory copy while retaining the user's
+        # selected family and scale as much as possible.
+        pref = _prefs()
+        font = (pref["font_family"], max(12, pref["font_size"] + 2),
+                "bold" if pref["font_bold"] else "normal")
+        stack = list(mode_box.winfo_children())
+        while stack:
+            widget = stack.pop()
+            try:
+                if widget.winfo_class() in {"Label", "TLabel"}:
+                    text = str(widget.cget("text") or "")
+                    if text:
+                        widget.configure(font=font, wraplength=max(360, width // 3),
+                                         justify="center", anchor="center")
+                stack.extend(widget.winfo_children())
+            except Exception:
+                pass
+    except Exception:
+        pass
 
-        launcher._yornis_start_button_v0167 = ttk.Button(
-            panel, text="Iniciar  →", style="Primary.TButton", command=start,
+
+def _decorate(launcher) -> None:
+    """Apply preferences without inserting an intermediate launcher screen.
+
+    The main launcher already exposes the Individual and Research entry points.
+    Keep those choices visible from startup; typography and accessibility remain
+    available as preferences and must not gate access to either workflow.
+    """
+    if not hasattr(launcher, "main"):
+        return
+    try:
+        pref = _prefs()
+        _apply_typography(
+            launcher, pref["font_family"], pref["font_size"],
+            pref["font_bold"], pref["font_italic"],
         )
-        launcher._yornis_start_button_v0167.pack(fill="x", pady=(12, 0))
-        _apply_typography(launcher, pref["font_family"], pref["font_size"], pref["font_bold"], pref["font_italic"])
         _install_horizontal_scroll(launcher)
     except Exception:
-        # A presentation preference must never prevent the clinical launcher opening.
+        # Presentation preferences must never prevent the clinical launcher opening.
         return
-
 
 def install(launcher_class) -> bool:
     global _INSTALLED

@@ -86,20 +86,19 @@ def add(a,n,k,p,ref="",lo=None,hi=None,unit="°",source=""):
     MEASUREMENTS.append(Measurement(a,n,k,tuple(p),ref,lo,hi,unit,source))
 
 # Primary analyses
+# Steiner: conjunto solicitado para esta versión del módulo.
 add('Steiner','SNA','angle3',['S','N','A'],'82° ±2°',80,84,source='Steiner 1953')
 add('Steiner','SNB','angle3',['S','N','B'],'80° ±2°',78,82,source='Steiner 1953')
 add('Steiner','ANB','anb',['S','N','A','B'],'2° ±2°',0,4,source='Steiner 1953')
+add('Steiner','SND','angle3',['S','N','D'],'76° ±2°',74,78,source='Steiner 1953; referencia clínica secundaria')
+add('Steiner','SL','sn_projected_distance',['Pg','S','N'],'51 ±4 mm',47,55,'mm','Steiner; punto L = proyección perpendicular de Pg sobre SN')
+add('Steiner','SE','sn_projected_distance',['CI','S','N'],'22 ±3 mm',19,25,'mm','Steiner; punto E = proyección perpendicular del contorno condilar posterior sobre SN')
 add('Steiner','SN–GoGn','acute',['S','N','Go','Gn'],'32° ±4°',28,36,source='Steiner 1953')
 add('Steiner','U1–SN','obtuse',['U1i','U1a','S','N'],'103° ±4°',99,107,source='Steiner 1953')
 add('Steiner','U1–NA (°)','acute',['U1i','U1a','N','A'],'22° ±6°',16,28,source='Steiner 1953')
 add('Steiner','L1–NB (°)','acute',['L1i','L1a','N','B'],'25° ±4°',21,29,source='Steiner 1953')
 add('Steiner','Ángulo interincisal','obtuse',['U1i','U1a','L1i','L1a'],'131° ±4°',127,135,source='Steiner 1953')
 add('Steiner','Plano oclusal–SN','acute',['OcP','OcA','S','N'],'14° ±3°',11,17,source='Steiner 1953')
-add('Steiner','U1–NA (mm)','signed_line',['U1i','N','A'],'4 mm aprox.',unit='mm',source='Steiner 1953')
-add('Steiner','L1–NB (mm)','signed_line',['L1i','N','B'],'4 mm aprox.',unit='mm',source='Steiner 1953')
-add('Steiner','Pog a NB','signed_line',['Pg','N','B'],'mm',unit='mm',source='Steiner 1953')
-add('Steiner','Labio superior a línea S','sline',['Ls','SLineN','PgS'],'0 ±2 mm',-2,2,'mm','Steiner soft tissue')
-add('Steiner','Labio inferior a línea S','sline',['Li','SLineN','PgS'],'0 ±2 mm',-2,2,'mm','Steiner soft tissue')
 
 add('Downs','Ángulo facial FH/N–Pg','directed',['Po','Or','N','Pg'],'87.8° ±3.6°',84.2,91.4,source='Downs 1948')
 add('Downs','Plano mandibular Go–Gn/FH','acute',['Go','Gn','Po','Or'],'21.9° ±3.2°',18.7,25.1,source='Downs 1948')
@@ -107,7 +106,8 @@ add('Downs','Eje Y S–Gn/FH','acute',['S','Gn','Po','Or'],'59.4° ±3.8°',55.6
 add('Downs','Plano oclusal/FH','acute',['OcP','OcA','Po','Or'],'9.3° ±3.8°',5.5,13.1,source='Downs 1948')
 add('Downs','L1/plano oclusal','obtuse',['L1i','L1a','OcP','OcA'],'104.5° ±3.5°',101,108,source='Downs equivalent geometry')
 add('Downs','L1/plano mandibular','directed',['L1i','L1a','Go','Me'],'91.4° ±3.8°',87.6,95.2,source='Downs 1948')
-add('Downs','U1 a A–Pg','signed_line',['U1i','A','Pg'],'lineal; interpretar con referencia adoptada',unit='mm',source='Downs 1948')
+add('Downs','Ángulo interincisal','obtuse',['U1i','U1a','L1i','L1a'],'135.4° ±5.8°',129.6,141.2,source='Downs 1948')
+add('Downs','U1 a A–Pg','signed_line',['U1i','A','Pg'],'2.7 ±1.8 mm; positivo anterior a A–Pg',0.9,4.5,'mm','Downs 1948')
 
 add('Tweed','FMA','acute',['Po','Or','Go','Me'],'25° ±4°',21,29,source='Tweed 1969')
 add('Tweed','FMIA','acute',['Po','Or','L1i','L1a'],'65° ±5°',60,70,source='Tweed 1969')
@@ -116,9 +116,16 @@ add('Tweed','IMPA','directed',['L1i','L1a','Go','Me'],'90° ±5°',85,95,source=
 add('Ricketts','Eje facial Ba-N / Pt-Gn','directed',['Ba','N','Pt','Gn'],'90° ±3.5°',86.5,93.5,source='Ricketts 1960')
 add('Ricketts','Profundidad facial FH/N-Pg','directed',['Po','Or','N','Pg'],'dependiente de edad',source='Ricketts 1960')
 add('Ricketts','Profundidad maxilar FH/N-A','directed',['Po','Or','N','A'],'dependiente de edad',source='Ricketts 1960')
-add('Ricketts','Convexidad A a N-Pg','signed_line',['A','N','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
+add('Ricketts','Convexidad A a N-Pg','signed_line',['A','N','Pg'],'ajustar por edad; mm · signo anatómico',unit='mm',source='Ricketts 1960')
 add('Ricketts','U1 a A-Pg','signed_line',['U1i','A','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
 add('Ricketts','L1 a A-Pg','signed_line',['L1i','A','Pg'],'mm · signo anatómico',unit='mm',source='Ricketts 1960')
+add('Ricketts','Plano mandibular FH/Go-Me','acute',['Po','Or','Go','Me'],'26° a los 9 años; disminuye 1° cada 3 años; DE ≈4°',source='Ricketts 1981')
+add('Ricketts','Altura facial inferior ANS-Xi-Pm','angle3',['ANS','Xi','Pm'],'46° ±3°; referencia histórica',source='Ricketts 1981')
+add('Ricketts','Arco mandibular DC-Xi-Pm','angle3',['DC','Xi','Pm'],'22° a los 8 años; aumenta ≈0.6° por año; DE ≈4.7° a los 8 años',source='Ricketts 1981')
+add('Ricketts','Plano palatino ANS-PNS/FH','acute',['ANS','PNS','Po','Or'],'0° ±3°; plano palatino paralelo a FH',source='Ricketts 1981')
+add('Ricketts','Molar superior a PTV','nperp',['U6d','Pt','Po','Or'],'Edad +3 mm; aumenta ≈1 mm/año hasta madurez',unit='mm',source='Ricketts 1981')
+add('Ricketts','Ángulo interincisal','obtuse',['U1i','U1a','L1i','L1a'],'122° a los 3 años; aumenta ≈2° cada 5 años; DE ≈5°',source='Ricketts 1981')
+add('Ricketts','Labio inferior a plano estético E','signed_line',['Li','Pr','PgS'],'0 mm a los 3 años; ≈−3 mm a los 15 años; disminuye 0.25 mm/año; DE ≈2 mm',unit='mm',source='Ricketts 1981')
 
 add('Björk–Jarabak','Ángulo silla N-S-Ar','angle3',['N','S','Ar'],'123° aprox.',source='Björk/Jarabak')
 add('Björk–Jarabak','Ángulo articular S-Ar-Go','angle3',['S','Ar','Go'],'143° aprox.',source='Björk/Jarabak')
@@ -204,11 +211,11 @@ ANALYSES=['Steiner','Downs','Tweed','Ricketts','Björk–Jarabak','McNamara','Wi
 SASSOUNI_POINTS=('Sella inf.','ACB post.','ACB ant.','PNS','ANS','Sass Oc post.','Sass Oc ant.','Mand base post.','Mand base ant.')
 
 POINT_HELP={
-'S':'Sella: centro geométrico de la silla turca.','N':'Nasion: punto más anterior de la sutura frontonasal en la línea media.','A':'Subespinal (A): punto más profundo de la concavidad anterior del maxilar entre ANS y el proceso alveolar.','B':'Supramental (B): punto más profundo de la concavidad anterior mandibular entre el proceso alveolar y Pogonion.','Pg':'Pogonion óseo: punto más anterior del contorno de la sínfisis.','Gn':'Gnathion: punto anteroinferior del mentón óseo; si se construye, ubicarlo entre Pogonion y Menton según el protocolo adoptado.','Go':'Gonion: punto posteroinferior del ángulo mandibular; para Gonion construido, usar la bisectriz entre las tangentes al borde posterior de la rama y al borde inferior mandibular.','Me':'Menton: punto más inferior de la sínfisis mandibular.','Ar':'Articulare: intersección radiográfica del borde posterior de la rama/condilo con la base craneal.','Co':'Condylion: punto más posterosuperior de la cabeza condilar.','Po':'Porion: punto más superior del meato auditivo externo óseo.','Or':'Orbitale: punto más inferior del reborde orbitario.','Ba':'Basion: punto más inferior del margen anterior del foramen magno.','Pt':'PT de Ricketts: unión de la fisura pterigomaxilar con el foramen redondo.','Ptm':'Ptm: referencia de la fisura pterigomaxilar usada en COGS.','ANS':'Espina nasal anterior: extremo anterior de la espina nasal ósea.','PNS':'Espina nasal posterior: extremo posterior del paladar duro óseo.','U1i':'Borde incisal del incisivo central superior más prominente.','U1a':'Ápice radicular del mismo incisivo central superior.','L1i':'Borde incisal del incisivo central inferior más prominente.','L1a':'Ápice radicular del mismo incisivo central inferior.','OcP':'Plano oclusal funcional: punto posterior en la zona de contacto oclusal posterior/molares según el protocolo.','OcA':'Plano oclusal funcional: punto anterior, habitualmente el punto medio del overbite/incisivos según el protocolo.','SLineN':'Punto M de Steiner: punto medio de la curva en S del tejido blando entre Pronasale y Subnasale; NO usar Subnasale como sustituto.','GS':"Glabella blanda G': punto más anterior del contorno frontal blando.",'NS':"Nasion blando N': punto de tejido blando sobre Nasion.",'PgS':"Pogonion blando Pg': punto más anterior del mentón blando.",'MeS':"Menton blando Me': punto más inferior del mentón blando.",'Pr':'Pronasale: punto más anterior de la punta nasal.','Ls':'Labrale superius: punto más anterior del bermellón del labio superior.','Li':'Labrale inferius: punto más anterior del bermellón del labio inferior.','Sn':'Subnasale: unión de la base de la columela con el labio superior en la línea media.','Cm':'Columella: punto de referencia sobre el contorno de la columela.','GnS':"Gnathion blando Gn': punto anteroinferior del mentón blando.",'C':'Punto cervical: punto más profundo de la concavidad del cuello bajo el mentón para el ángulo mentocervical.','Si':'Surco mentolabial: punto de máxima concavidad entre labio inferior y mentón.','Stms':'Stomion superior: punto más inferior del labio superior en la hendidura labial.','Stmi':'Stomion inferior: punto más superior del labio inferior en la hendidura labial.','AirSupA':'Vía aérea superior de McNamara: punto en el contorno posterior del paladar blando desde el cual se mide la mínima distancia a la pared faríngea posterior.','AirSupP':'Vía aérea superior: punto más cercano de la pared faríngea posterior al punto del paladar blando seleccionado.','AirInfA':'Vía aérea inferior de McNamara: intersección del borde posterior de la lengua con el borde inferior mandibular.','AirInfP':'Vía aérea inferior: punto más cercano de la pared faríngea posterior al punto inferior anterior.','CV2tg':'cv2tg: punto tangente posterosuperior de la odontoides/C2 usado como punto superior común de OPT y CVT.','CV2ip':'cv2ip: punto posteroinferior de C2; con cv2tg forma OPT.','CV4ip':'cv4ip: punto posteroinferior de C4; con cv2tg forma CVT.','Occ':'Occ: punto occipital posterior que, junto con PNS, define el plano de McGregor.','Od':'Od: vértice superior del proceso odontoides.','C2ai':'Punto anteroinferior en la base del proceso odontoides para definir el plano odontoideo con Od.','C1sup':'Punto más superior del arco posterior del atlas; la distancia perpendicular al plano de McGregor representa C0–C1.','C1pi':'Punto más posterior e inferior del arco posterior del atlas para C1–C2.','C2pspin':'Punto más superior y posterior de la apófisis espinosa de C2 para C1–C2.','C3':'Punto anteroinferior del cuerpo de C3 usado con RGn para la base del triángulo hioideo.','H':'H: punto más superoanterior del cuerpo del hueso hioides usado en el triángulo hioideo.','RGn':'Retrognathion (RGn): punto más posterior de la sínfisis mandibular usado con C3 en el triángulo hioideo.','Sella inf.':'Punto inferior de Sella que ancla el plano basal de Sassouni, trazado paralelo al eje ACB post.–ACB ant.','ACB post.':'Punto posterior del eje de base craneal de Sassouni.','ACB ant.':'Punto anterior del eje de base craneal de Sassouni.','Sass Oc post.':'Punto posterior del plano oclusal empleado en la arquitectura de Sassouni.','Sass Oc ant.':'Punto anterior del plano oclusal empleado en la arquitectura de Sassouni.','Mand base post.':'Punto posterior del plano de base mandibular de Sassouni.','Mand base ant.':'Punto anterior del plano de base mandibular de Sassouni.'}
+'S':'Sella: centro geométrico de la silla turca.','N':'Nasion: punto más anterior de la sutura frontonasal en la línea media.','A':'Subespinal (A): punto más profundo de la concavidad anterior del maxilar entre ANS y el proceso alveolar.','B':'Supramental (B): punto más profundo de la concavidad anterior mandibular entre el proceso alveolar y Pogonion.','D':'Punto D de Steiner: centro radiográfico de la sínfisis mandibular, localizado por inspección.','CI':'Punto CI de Steiner: punto más posterior del contorno de la cabeza del cóndilo mandibular; para SE no usar Co ni Ar.','Pg':'Pogonion óseo: punto más anterior del contorno de la sínfisis. Para SL, su proyección perpendicular sobre SN define L.','Gn':'Gnathion: punto anteroinferior del mentón óseo; si se construye, ubicarlo entre Pogonion y Menton según el protocolo adoptado.','Go':'Gonion: punto posteroinferior del ángulo mandibular; para Gonion construido, usar la bisectriz entre las tangentes al borde posterior de la rama y al borde inferior mandibular.','Me':'Menton: punto más inferior de la sínfisis mandibular.','Ar':'Articulare: intersección radiográfica del borde posterior de la rama/condilo con la base craneal.','Co':'Condylion: punto más posterosuperior de la cabeza condilar. No sustituye al punto CI de Steiner para SE.','Po':'Porion: punto más superior del meato auditivo externo óseo.','Or':'Orbitale: punto más inferior del reborde orbitario.','Ba':'Basion: punto más inferior del margen anterior del foramen magno.','Pt':'PT de Ricketts: unión de la fisura pterigomaxilar con el foramen redondo.','Xi':'Xi: centro geométrico de la rama mandibular, construido por la intersección de las bisectrices de los límites anterior/posterior y superior/inferior de la rama.','Pm':'Pm (Protuberantia menti): punto en el límite superior de la prominencia ósea de la sínfisis, en la transición con la concavidad supramentoniana.','DC':'DC: centro del cuello del cóndilo mandibular, localizado sobre el eje condilar según el protocolo de Ricketts.','U6d':'U6d: punto más distal de la corona del primer molar superior permanente.','Ptm':'Ptm: referencia de la fisura pterigomaxilar usada en COGS.','ANS':'Espina nasal anterior: extremo anterior de la espina nasal ósea.','PNS':'Espina nasal posterior: extremo posterior del paladar duro óseo.','U1i':'Borde incisal del incisivo central superior más prominente.','U1a':'Ápice radicular del mismo incisivo central superior.','L1i':'Borde incisal del incisivo central inferior más prominente.','L1a':'Ápice radicular del mismo incisivo central inferior.','OcP':'Plano oclusal funcional: punto posterior en la zona de contacto oclusal posterior/molares según el protocolo.','OcA':'Plano oclusal funcional: punto anterior, habitualmente el punto medio del overbite/incisivos según el protocolo.','SLineN':'Punto M de Steiner: punto medio de la curva en S del tejido blando entre Pronasale y Subnasale; NO usar Subnasale como sustituto.','GS':"Glabella blanda G': punto más anterior del contorno frontal blando.",'NS':"Nasion blando N': punto de tejido blando sobre Nasion.",'PgS':"Pogonion blando Pg': punto más anterior del mentón blando.",'MeS':"Menton blando Me': punto más inferior del mentón blando.",'Pr':'Pronasale: punto más anterior de la punta nasal.','Ls':'Labrale superius: punto más anterior del bermellón del labio superior.','Li':'Labrale inferius: punto más anterior del bermellón del labio inferior.','Sn':'Subnasale: unión de la base de la columela con el labio superior en la línea media.','Cm':'Columella: punto de referencia sobre el contorno de la columela.','GnS':"Gnathion blando Gn': punto anteroinferior del mentón blando.",'C':'Punto cervical: punto más profundo de la concavidad del cuello bajo el mentón para el ángulo mentocervical.','Si':'Surco mentolabial: punto de máxima concavidad entre labio inferior y mentón.','Stms':'Stomion superior: punto más inferior del labio superior en la hendidura labial.','Stmi':'Stomion inferior: punto más superior del labio inferior en la hendidura labial.','AirSupA':'Vía aérea superior de McNamara: punto en el contorno posterior del paladar blando desde el cual se mide la mínima distancia a la pared faríngea posterior.','AirSupP':'Vía aérea superior: punto más cercano de la pared faríngea posterior al punto del paladar blando seleccionado.','AirInfA':'Vía aérea inferior de McNamara: intersección del borde posterior de la lengua con el borde inferior mandibular.','AirInfP':'Vía aérea inferior: punto más cercano de la pared faríngea posterior al punto inferior anterior.','CV2tg':'cv2tg: punto tangente posterosuperior de la odontoides/C2 usado como punto superior común de OPT y CVT.','CV2ip':'cv2ip: punto posteroinferior de C2; con cv2tg forma OPT.','CV4ip':'cv4ip: punto posteroinferior de C4; con cv2tg forma CVT.','Occ':'Occ: punto occipital posterior que, junto con PNS, define el plano de McGregor.','Od':'Od: vértice superior del proceso odontoides.','C2ai':'Punto anteroinferior en la base del proceso odontoides para definir el plano odontoideo con Od.','C1sup':'Punto más superior del arco posterior del atlas; la distancia perpendicular al plano de McGregor representa C0–C1.','C1pi':'Punto más posterior e inferior del arco posterior del atlas para C1–C2.','C2pspin':'Punto más superior y posterior de la apófisis espinosa de C2 para C1–C2.','C3':'Punto anteroinferior del cuerpo de C3 usado con RGn para la base del triángulo hioideo.','H':'H: punto más superoanterior del cuerpo del hueso hioides usado en el triángulo hioideo.','RGn':'Retrognathion (RGn): punto más posterior de la sínfisis mandibular usado con C3 en el triángulo hioideo.','Sella inf.':'Punto inferior de Sella que ancla el plano basal de Sassouni, trazado paralelo al eje ACB post.–ACB ant.','ACB post.':'Punto posterior del eje de base craneal de Sassouni.','ACB ant.':'Punto anterior del eje de base craneal de Sassouni.','Sass Oc post.':'Punto posterior del plano oclusal empleado en la arquitectura de Sassouni.','Sass Oc ant.':'Punto anterior del plano oclusal empleado en la arquitectura de Sassouni.','Mand base post.':'Punto posterior del plano de base mandibular de Sassouni.','Mand base ant.':'Punto anterior del plano de base mandibular de Sassouni.'}
 
 
 REFERENCES={
-'Steiner':'Steiner CC. Cephalometrics for you and me. Am J Orthod. 1953;39(10):729–755. DOI 10.1016/0002-9416(53)90082-7.',
+'Steiner':'Steiner CC. Cephalometrics for you and me. Am J Orthod. 1953;39(10):729–755. DOI 10.1016/0002-9416(53)90082-7. SND, SL y SE se documentan aquí con apoyo de fuentes clínicas secundarias; sus normas deben identificarse como referencias clínicas y no como universalmente diagnósticas.',
 'Downs':'Downs WB. Variations in facial relationships: their significance in treatment and prognosis. Am J Orthod. 1948.',
 'Tweed':'Tweed CH. The diagnostic facial triangle in the control of treatment objectives. Am J Orthod. 1969;55(6):651–667. DOI 10.1016/0002-9416(69)90041-4.',
 'Ricketts':'Ricketts RM. A foundation for cephalometric communication. Am J Orthod. 1960;46(5):330–357. DOI 10.1016/0002-9416(60)90047-6.',
@@ -241,6 +248,43 @@ def required_points(selected):
             if p not in out: out.append(p)
     return out
 
+def compute_ricketts_vert(values: dict[str, float], age: float) -> dict:
+    """Age-adjusted Ricketts VERT z-score; age is required in decimal years.
+
+    Required keys: facial_axis, facial_depth, mandibular_plane,
+    lower_facial_height, mandibular_arc. Norms follow the Ricketts 1981 cue
+    sheet age trends; SDs are the commonly cited clinical SDs and are exposed.
+    """
+    try:
+        age = float(age)
+        vals = {k: float(values[k]) for k in (
+            "facial_axis", "facial_depth", "mandibular_plane",
+            "lower_facial_height", "mandibular_arc")}
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("VERT requiere edad y cinco mediciones válidas.") from exc
+    if not math.isfinite(age) or age < 3 or age > 24:
+        raise ValueError("La edad para esta referencia VERT debe estar entre 3 y 24 años.")
+    if not all(math.isfinite(v) for v in vals.values()):
+        raise ValueError("VERT no admite mediciones no finitas.")
+    # Linear interpolation of the published cue-sheet trends. Adult ceiling
+    # follows the cue-sheet anchors; do not extrapolate beyond maturity.
+    years = min(age, 18.0)
+    fd_norm = 83.0 + (years - 3.0) / 3.0
+    mp_norm = 28.0 - (years - 3.0) / 3.0
+    ma_norm = 19.0 + (years - 3.0) * 0.6
+    components = {
+        "facial_axis": (vals["facial_axis"] - 90.0) / 3.0,
+        "facial_depth": (vals["facial_depth"] - fd_norm) / 3.0,
+        "mandibular_plane": (mp_norm - vals["mandibular_plane"]) / 4.0,
+        "lower_facial_height": (46.0 - vals["lower_facial_height"]) / 3.0,
+        "mandibular_arc": (vals["mandibular_arc"] - ma_norm) / 4.7,
+    }
+    return {"value": sum(components.values()) / 5.0, "components": components,
+            "norms": {"facial_depth": fd_norm, "mandibular_plane": mp_norm,
+                      "mandibular_arc": ma_norm}, "age": age,
+            "interpretation": "Índice descriptivo de patrón vertical; no es diagnóstico aislado."}
+
+
 def compute(m:Measurement, points, mm_per_px:float|None, face_direction='right'):
     p=lambda k: points[k]
     scale=mm_per_px or 1.0
@@ -253,6 +297,11 @@ def compute(m:Measurement, points, mm_per_px:float|None, face_direction='right')
     if k=='obtuse': return obtuse_lines(p(ps[0]),p(ps[1]),p(ps[2]),p(ps[3]))
     if k=='anb': return angle3(p('S'),p('N'),p('A'))-angle3(p('S'),p('N'),p('B'))
     if k=='distance': return dist(p(ps[0]),p(ps[1]))*scale
+    if k=='sn_projected_distance':
+        # Distancia desde S hasta la proyección perpendicular del punto sobre SN.
+        # El segmento se mide sobre SN y se convierte con la calibración individual.
+        projected=project(p(ps[0]),p(ps[1]),p(ps[2]))
+        return dist(p(ps[1]),projected)*scale
     if k=='ratio': return 100.0*dist(p(ps[0]),p(ps[1]))/dist(p(ps[2]),p(ps[3]))
     if k=='ratio_decimal': return dist(p(ps[0]),p(ps[1]))/dist(p(ps[2]),p(ps[3]))
     if k=='diffdist': return (dist(p(ps[0]),p(ps[1]))-dist(p(ps[0]),p(ps[2])))*scale
