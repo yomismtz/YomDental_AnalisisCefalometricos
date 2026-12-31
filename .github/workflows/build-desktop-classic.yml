@@ -46,12 +46,9 @@ jobs:
         shell: pwsh
         run: |
           python -m py_compile desktop/generate_yomceph_logo.py desktop/classic_engine.py desktop/yomceph_desktop_v130_classic.py desktop/research_workflow.py desktop/_classic_ui_part00.py desktop/_classic_ui_part01.py desktop/_classic_ui_part02.py desktop/_classic_ui_part03.py desktop/_classic_ui_part04.py desktop/_research_part00.py desktop/_research_part01.py desktop/_research_part02.py desktop/_research_part03.py desktop/_research_part04.py
-          Push-Location desktop/assets
-          try {
-            @'
+          @'
           import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd().parent))
+          sys.path.insert(0,'desktop')
           sys.argv.append('--lang=spanish')
           import classic_engine as e
           import research_workflow as rw
@@ -73,12 +70,9 @@ jobs:
       - name: GUI construction smoke test
         shell: pwsh
         run: |
-          Push-Location desktop/assets
-          try {
-            @'
+          @'
           import sys
-          from pathlib import Path
-          sys.path.insert(0, str(Path.cwd().parent))
+          sys.path.insert(0,'desktop')
           sys.argv.append('--lang=spanish')
           import yomceph_desktop_v130_classic as m
           app=m.YomCephClassic()
@@ -91,9 +85,6 @@ jobs:
           app.destroy()
           print('Classic GUI + research smoke test OK')
           '@ | python -
-          } finally {
-            Pop-Location
-          }
 
       - name: Build full Windows application
         shell: pwsh
@@ -110,7 +101,6 @@ jobs:
             --hidden-import fitz --collect-all pymupdf `
             --hidden-import reportlab --hidden-import reportlab.platypus --hidden-import reportlab.lib.pagesizes --hidden-import reportlab.lib.styles --hidden-import reportlab.lib.enums --hidden-import reportlab.lib.units --collect-all reportlab `
             --add-data "desktop/assets/yomceph_logo.png;." `
-            --add-data "desktop/assets/yom_dental_logo.png;." `
             --add-data "desktop/assets/yomceph.ico;." `
             desktop/yomceph_desktop_v130_classic.py
 
