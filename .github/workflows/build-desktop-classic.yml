@@ -73,9 +73,12 @@ jobs:
       - name: GUI construction smoke test
         shell: pwsh
         run: |
-          @'
+          Push-Location desktop/assets
+          try {
+            @'
           import sys
-          sys.path.insert(0,'desktop')
+          from pathlib import Path
+          sys.path.insert(0, str(Path.cwd().parent))
           sys.argv.append('--lang=spanish')
           import yomceph_desktop_v130_classic as m
           app=m.YomCephClassic()
